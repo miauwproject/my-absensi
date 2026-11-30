@@ -156,14 +156,14 @@ h2.sec-title{font-size:32px;line-height:1.25;color:var(--ink);font-weight:800;ma
 .loc-row b{color:var(--ink)}
 .loc-row .mut{color:var(--mut);font-size:13px}
 .rw-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid #f1f5f9;font-size:13.5px}
-.rw-row .tgl{color:var(--body)}
+.rw-row .d-tgl{color:var(--body);white-space:nowrap}
 .rw-row .sh{color:var(--mut);width:44px;text-align:center;flex:none}
 .rw-row .jm{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rw-row .jm.red{color:var(--red)}
 .pg-item{padding:11px 2px;border-bottom:1px solid #f1f5f9;font-size:14px}
 .pg-item b{color:var(--ink)}
 .pg-item .mut{color:var(--mut);font-size:13px}
-.pg-item .tgl{color:var(--blue-dark);font-size:12.5px;font-weight:700}
+.pg-item .d-tgl{color:var(--blue-dark);font-size:12.5px;font-weight:700}
 /* login screen */
 .login-wrap{padding:34px 18px 90px;text-align:center}
 .login-wrap .lg-title{font-size:21px;font-weight:800;color:var(--ink);text-align:left;margin-bottom:16px}
@@ -219,7 +219,8 @@ h2.sec-title{font-size:32px;line-height:1.25;color:var(--ink);font-weight:800;ma
 .phone.night .ph-clock .t{color:#f1f5f9}
 .phone.night .kv span,.phone.night .kv b{color:#e2e8f0}
 .phone.night .kv{border-color:#1e293b}
-.phone.night .ph-note,.phone.night .loc-row .mut,.phone.night .rw-row .tgl,.phone.night .rw-row .sh{color:#94a3b8}
+.phone.night .ph-note,.phone.night .loc-row .mut,.phone.night .rw-row .d-tgl,.phone.night .rw-row .sh{color:#94a3b8}
+.phone.night .pg-item .d-tgl{color:#7dd3fc}
 .phone.night .loc-row b,.phone.night .rw-row .jm,.phone.night .pg-item b{color:#f1f5f9}
 .phone.night .loc-row,.phone.night .rw-row,.phone.night .pg-item,.phone.night .set-row{border-color:#1e293b}
 .phone.night .ci-card{background:#1e293b}
@@ -473,8 +474,8 @@ footer{background:#0f172a;color:#94a3b8;padding:44px 0 30px;margin-top:0}
                 <div class="ph-sec-t">Riwayat Absen — 7 Hari Terakhir</div>
                 <div id="rwList"></div>
                 <div class="ph-sec-t">Pengumuman</div>
-                <div class="pg-item"><b>Jadwal Libur Akhir Tahun</b><br><span class="mut">Libur bersama 24 Des 2026 – 1 Jan 2027. Jadwal shift menyesuaikan.</span><br><span class="tgl">27 Nov 2026</span></div>
-                <div class="pg-item"><b>Pengingat Absen Tepat Waktu</b><br><span class="mut">Absen masuk maksimal pukul 08:00. Keterlambatan tercatat otomatis.</span><br><span class="tgl">24 Nov 2026</span></div>
+                <div class="pg-item"><b>Jadwal Libur Akhir Tahun</b><br><span class="mut">Libur bersama 24 Des 2026 – 1 Jan 2027. Jadwal shift menyesuaikan.</span><br><span class="d-tgl">27 Nov 2026</span></div>
+                <div class="pg-item"><b>Pengingat Absen Tepat Waktu</b><br><span class="mut">Absen masuk maksimal pukul 08:00. Keterlambatan tercatat otomatis.</span><br><span class="d-tgl">24 Nov 2026</span></div>
               </div>
               <!-- SLIP -->
               <div id="pg-slip" style="display:none">
@@ -504,8 +505,8 @@ footer{background:#0f172a;color:#94a3b8;padding:44px 0 30px;margin-top:0}
                 </div>
                 <div id="calGrid"></div>
                 <div class="ph-sec-t">Pengumuman</div>
-                <div class="pg-item"><b>Jadwal Libur Akhir Tahun</b><br><span class="mut">Libur bersama 24 Des 2026 – 1 Jan 2027. Jadwal shift menyesuaikan.</span><br><span class="tgl">27 Nov 2026</span></div>
-                <div class="pg-item"><b>Pengingat Absen Tepat Waktu</b><br><span class="mut">Absen masuk maksimal pukul 08:00. Keterlambatan tercatat otomatis.</span><br><span class="tgl">24 Nov 2026</span></div>
+                <div class="pg-item"><b>Jadwal Libur Akhir Tahun</b><br><span class="mut">Libur bersama 24 Des 2026 – 1 Jan 2027. Jadwal shift menyesuaikan.</span><br><span class="d-tgl">27 Nov 2026</span></div>
+                <div class="pg-item"><b>Pengingat Absen Tepat Waktu</b><br><span class="mut">Absen masuk maksimal pukul 08:00. Keterlambatan tercatat otomatis.</span><br><span class="d-tgl">24 Nov 2026</span></div>
               </div>
               <!-- PENGATURAN -->
               <div id="pg-pengaturan" style="display:none">
@@ -713,7 +714,7 @@ function renderRw(){
   $('rwList').innerHTML=RW.map(function(r){
     var jm=r.jm;
     if(r.today){ jm = simInTime ? (simInTime+(simOutTime?' - '+simOutTime:' - —')) : '<span style="color:#dc2626">Belum absen</span>'; }
-    return '<div class="rw-row"><span class="tgl">'+r.tgl+'</span><span class="sh">'+r.sh+'</span><span class="jm'+(r.late?' red':'')+'">'+jm+'</span></div>';
+    return '<div class="rw-row"><span class="d-tgl">'+r.tgl+'</span><span class="sh">'+r.sh+'</span><span class="jm'+(r.late?' red':'')+'">'+jm+'</span></div>';
   }).join('');
 }
 renderRw();
