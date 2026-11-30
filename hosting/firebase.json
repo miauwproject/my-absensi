@@ -1,9 +1,17 @@
 {
-  "hosting": {
-    "public": ".",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-    "headers": [
-      { "source": "/version.json", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }] }
-    ]
-  }
+  "hosting": [
+    {
+      "site": "absensi-miauw-project",
+      "public": ".",
+      "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "site-my-absensi/**"],
+      "headers": [
+        { "source": "/version.json", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }] }
+      ]
+    },
+    {
+      "site": "my-absensi",
+      "public": "site-my-absensi",
+      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+    }
+  ]
 }
