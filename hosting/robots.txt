@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://absensi-miauw-project.web.app/sitemap.xml
