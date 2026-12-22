@@ -22,7 +22,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #pwaCloseBtn{background:rgba(255,255,255,.14);color:#fff}
 .pwa-note{font-size:12px;color:#64748b;text-align:center;margin:-4px 0 10px;line-height:1.45}
 </style>
-<!-- My Absensi PWA owner code75 — satu source apps/owner.html -->
+<!-- My Absensi PWA owner code76 — satu source apps/owner.html -->
 <title>My Absensi Owner — Miauw Project</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1411,7 +1411,7 @@ body.dark .stat .l{color:#94a3b8!important}
 </nav>
 
 <script>
-var CFG=window.FIREBASE_CONFIG, APP_CODE=75, APP_VER='1.0.'+APP_CODE;
+var CFG=window.FIREBASE_CONFIG, APP_CODE=76, APP_VER='1.0.'+APP_CODE;
 var db=null, auth=null, COMPANY=null, CODE=null, UID=null, RULES=null, EMPS=[];
 /* ===== Item 7 (code 70): laporan error app ke Firestore (appErrors) — tulis saja, gagal tulis diam, tanpa loop ===== */
 var APP_NAME='owner';
@@ -1814,6 +1814,7 @@ function fmtHabis(d){ if(!d||isNaN(d)) return '—'; var p=function(n){ return S
 function lisensiMati(lic){
   if(!lic) return {mati:true, alasan:'Lisensi tidak ditemukan. Hubungi developer.'};
   if(lic.status==='kadaluarsa') return {mati:true, alasan:'Lisensi perusahaan ini di-suspend / kadaluarsa oleh developer.'};
+  if(lic.devTesting===true && lic.masaAktifUnlimited===true) return {mati:false}; // Dev Testing Unlimited (Dev60)
   if(lic.validUntil){
     var exp=lic.validUntil.toDate?lic.validUntil.toDate():new Date(lic.validUntil);
     if(exp < new Date()){
@@ -1868,6 +1869,7 @@ function cekReminderHabis(){
   try{
     if(GRACE) return; // sudah habis -> logika grace yang jalan
     if(!LIC || !LIC.validUntil) return; // validUntil kosong -> diam
+    if(LIC.devTesting===true && LIC.masaAktifUnlimited===true) return; // Unlimited: tanpa reminder H-7
     var exp=LIC.validUntil.toDate?LIC.validUntil.toDate():new Date(LIC.validUntil);
     if(isNaN(exp)) return;
     var sisaHari=Math.ceil((exp-new Date())/86400000);
@@ -2384,6 +2386,7 @@ function doLogin(){
 }
 function doLogout(){ RK_CACHE={}; RK_ROWS=[]; RK_PER=null; if(auth) auth.signOut(); $('mainNav').style.display='none'; NAVHIST=[]; COMPANY=null; CODE=null; var hc=$('hdrCompany'); if(hc) hc.textContent='—'; var hcc=$('hdrCompanyCode'); if(hcc) hcc.textContent='—'; var im=$('hdrLogo'); if(im){ im.style.display='none'; im.removeAttribute('src'); } var fb=$('hdrLogoFallback'); if(fb) fb.style.display='flex'; show('login'); }
 var CHANGELOG=[
+ {code:76, ver:'1.0.76', items:['Akun Dev Testing (internal) masa aktifnya tampil Unlimited — tanpa popup H-7, banner tenggang, atau kunci tanggal. Suspend developer tetap mengunci.']},
  {code:75, ver:'1.0.75', items:['Jadwal kini bisa di-set dan diubah di semua tanggal — tanggal lewat, hari ini, dan mendatang — termasuk jadwal yang sudah ada, dari Kalender Jadwal maupun detail karyawan.','Picker shift kini mulai dari Pilih shift dengan tombol Simpan, jadi memilih shift yang sama dengan yang tampil tetap tersimpan dan muncul popup berhasil atau gagal.','Atur Jadwal Shift di detail karyawan bisa dua arah: pilih shift dulu lalu ketuk tanggal, atau ketuk tanggal dulu lalu pilih shift. Status telat dan lembur dihitung ulang mengikuti jadwal baru.']},
  {code:74, ver:'1.0.74', items:['Rekap Absen Semua Karyawan: tombol baru di kolom Status Karyawan Hari Ini di Dashboard.','Lihat riwayat kehadiran per hari, 7 hari, 30 hari, bulan, atau rentang tanggal pilihan — lengkap dengan jadwal, jam masuk dan pulang, keterangan telat atau tepat waktu, lembur, dan koreksi.','Cari nama karyawan, ketuk baris untuk koreksi, dan export rekap menjadi PDF sesuai periode dan filter yang sedang tampil.']},
  {code:73, ver:'1.0.73', items:['Jadwal mengikuti acuan yang owner set di menu Jadwal untuk semua karyawan — tidak ada lagi jam operasional default buatan aplikasi.','Bila jadwal belum diatur, status tampil Jadwal belum diatur, bukan telat.','Shift aktual pada koreksi menjadi jadwal resmi tanggal itu; status telat, hadir, lembur, laporan, dan gaji dihitung dari acuan yang sama, dengan tanda perlu proses ulang bila bulan sudah diproses.']},
@@ -3374,7 +3377,7 @@ function muatPengaturan(){
   muatProfil();
   muatPrinter();
   var lr=$('licRowSub');
-  if(lr&&LIC){ var d3=LIC.validUntil?(LIC.validUntil.toDate?LIC.validUntil.toDate():new Date(LIC.validUntil)):null; lr.textContent=namaPlan(LIC.plan)+' · Habis '+((d3&&!isNaN(d3))?fmtHabis(d3):'—'); }
+  if(lr&&LIC){ var d3=LIC.validUntil?(LIC.validUntil.toDate?LIC.validUntil.toDate():new Date(LIC.validUntil)):null; lr.textContent=namaPlan(LIC.plan)+((LIC.devTesting===true&&LIC.masaAktifUnlimited===true)?' · Unlimited':' · Habis '+((d3&&!isNaN(d3))?fmtHabis(d3):'—')); }
   var rb=$('resetBulanLbl'); if(rb) rb.textContent=labelPeriode(ymStr());
   sinkronSuaraUI();
 }
@@ -5152,9 +5155,9 @@ function tampilDetailPerusahaan(){
   function isiLisensi(lic){
     var p=$('pdPaket'); if(p) p.textContent=namaPlan(lic&&lic.plan);
     var b=$('pdBerlaku');
-    if(b){ var exp='—'; if(lic&&lic.validUntil){ var dd=lic.validUntil.toDate?lic.validUntil.toDate():new Date(lic.validUntil); if(!isNaN(dd)) exp=fmtHabis(dd); } b.textContent=exp; }
+    if(b){ var exp='—'; if(lic&&lic.devTesting===true&&lic.masaAktifUnlimited===true) exp='Unlimited'; else if(lic&&lic.validUntil){ var dd=lic.validUntil.toDate?lic.validUntil.toDate():new Date(lic.validUntil); if(!isNaN(dd)) exp=fmtHabis(dd); } b.textContent=exp; }
     var lr=$('licRowSub');
-    if(lr&&lic){ var d2=lic.validUntil?(lic.validUntil.toDate?lic.validUntil.toDate():new Date(lic.validUntil)):null; lr.textContent=namaPlan(lic.plan)+' · Habis '+((d2&&!isNaN(d2))?fmtHabis(d2):'—'); }
+    if(lr&&lic){ var d2=lic.validUntil?(lic.validUntil.toDate?lic.validUntil.toDate():new Date(lic.validUntil)):null; lr.textContent=namaPlan(lic.plan)+((lic.devTesting===true&&lic.masaAktifUnlimited===true)?' · Unlimited':' · Habis '+((d2&&!isNaN(d2))?fmtHabis(d2):'—')); }
   }
   function isiKaryawan(){
     if(EMPS.length){ var a=EMPS.filter(function(e){ return e.active!==false; }).length; var k2=$('pdKaryawan'); if(k2) k2.textContent=EMPS.length+' ('+a+' aktif)'; return; }
