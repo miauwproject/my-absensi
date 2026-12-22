@@ -400,8 +400,8 @@ footer{background:#0f172a;color:#94a3b8;padding:44px 0 30px;margin-top:0}
 .miauw-banner-wrap{width:min(1120px,calc(100vw - 40px));margin:24px auto 28px;padding:0;
 position:relative;left:50%;transform:translateX(-50%)}
 .miauw-banner{position:relative;width:100%;border-radius:22px;overflow:hidden;color:#fff;
-box-shadow:0 18px 44px rgba(15,23,42,.30);display:none}
-.miauw-banner .track{display:flex;align-items:stretch;transition:transform .55s ease}
+box-shadow:0 18px 44px rgba(15,23,42,.30);display:none;transition:height .55s ease}
+.miauw-banner .track{display:flex;align-items:flex-start;transition:transform .55s ease}
 .miauw-banner .slide{min-width:100%;position:relative;display:flex;align-items:center;
 gap:clamp(18px,3vw,28px);overflow:hidden;background-size:cover;background-position:center;
 box-sizing:border-box;text-align:left;min-height:clamp(238px,26.8vw,300px);
@@ -409,8 +409,13 @@ padding:clamp(28px,3.6vw,40px) clamp(24px,5vw,56px)}
 .miauw-banner .slide:before{content:'';position:absolute;width:380px;height:380px;border-radius:50%;
 background:rgba(255,255,255,.10);right:-70px;top:-170px}
 .miauw-banner .txt{position:relative;z-index:2;flex:1 1 auto;min-width:0;max-width:660px}
-/* logo-banner-foto: foto sendiri = logo hilang, teks melebar */
-.miauw-banner .slide.hasimg .txt{max-width:880px}
+/* slide-gambar-utuh: gambar promo tampil penuh 1120x300, tanpa overlay teks/tombol/logo/gradient */
+.miauw-banner .slide.imgonly{padding:0;min-height:0;aspect-ratio:1120/300;display:block;background:#0b1e3a}
+.miauw-banner .slide.imgonly:before{display:none}
+.miauw-banner .imglink{display:block;width:100%;height:100%}
+.miauw-banner .imglink img{display:block;width:100%;height:100%;object-fit:contain}
+.miauw-banner.imgonly-on .count{display:none}
+.miauw-banner.imgonly-on .dots{left:14px;transform:none;bottom:10px;background:rgba(15,23,42,.45);padding:5px 8px;border-radius:999px}
 .miauw-banner small{letter-spacing:2.6px;font-size:calc(11.5px*var(--bn-ks,1));font-weight:900;opacity:.92;
 overflow-wrap:break-word}
 .miauw-banner .slide b{font-size:calc(clamp(20px,3.4vw,36px)*var(--bn-ts,1));line-height:1.16;display:block;
@@ -442,6 +447,7 @@ color:#fff;font-size:22px;cursor:pointer;line-height:1}
 .miauw-banner-wrap{width:calc(100vw - 32px);margin:20px auto 24px}
 .miauw-banner{border-radius:18px}
 .miauw-banner .slide{min-height:262px;padding:28px 22px 46px}
+.miauw-banner .slide.imgonly{min-height:0;padding:0}
 .miauw-banner .art{display:none}
 .miauw-banner .arrow{display:none}
 .miauw-banner .slide b{font-size:calc(clamp(20px,6vw,26px)*var(--bn-ts,1))}
@@ -450,6 +456,7 @@ color:#fff;font-size:22px;cursor:pointer;line-height:1}
 .miauw-banner .dots{bottom:14px}}
 @media(max-width:400px){
 .miauw-banner .slide{padding:24px 18px 44px;min-height:248px}
+.miauw-banner .slide.imgonly{padding:0;min-height:0}
 .miauw-banner .bbtn{padding:11px 18px}}
 </style>
 <div class="miauw-banner-wrap"><div class="miauw-banner" id="miauwBanner" aria-label="Banner promosi"></div></div>
@@ -473,30 +480,35 @@ color:#fff;font-size:22px;cursor:pointer;line-height:1}
  .then(function(r){return r.json()}).then(function(d){
   if(!d||!d.slides)return;
   var slides=Object.keys(d.slides).map(function(k){return d.slides[k]})
-   .filter(function(s){return s&&s.active&&s.title})
+   .filter(function(s){return s&&s.active&&(s.title||s.imageUrl)})
    .sort(function(a,b){return (a.order||0)-(b.order||0)});
   if(!slides.length)return;
   var box=document.getElementById('miauwBanner');if(!box)return;
   box.innerHTML='<div class="track">'+slides.map(function(s){
    var img=s.imageUrl&&/^(https:\/\/|data:image\/)/.test(s.imageUrl)?s.imageUrl:'';
-   var bg=img?'background-image:linear-gradient(100deg,rgba(5,20,40,.72),rgba(5,20,40,.25)),url(&quot;'+esc(img)+'&quot;)'
-             :'background:'+(BGS[s.bg||0]||BGS[0]);
    var href=/^(https:\/\/|#)/.test(s.btnUrl||'')?s.btnUrl:'#harga';
-   return '<section class="slide'+(img?' hasimg':'')+'" style="'+bg+';'+bnFontCss(s)+bnSecVars(s)+'"><div class="txt"><small style="'+bnSecCss(s,'kicker')+'">'+esc(s.kicker||'')+'</small>'+
-    '<b style="'+bnSecCss(s,'title')+'">'+esc(s.title)+'</b><p style="'+bnSecCss(s,'text')+'">'+esc(s.text||'')+'</p>'+
+   if(img){var alt=(s.title&&s.title!=='Judul slide baru')?s.title:'Promo My Absensi';
+    return '<section class="slide imgonly"><a class="imglink" href="'+esc(href)+'"><img src="'+esc(img)+'" alt="'+esc(alt)+'"></a></section>';}
+   var bg='background:'+(BGS[s.bg||0]||BGS[0]);
+   return '<section class="slide" style="'+bg+';'+bnFontCss(s)+bnSecVars(s)+'"><div class="txt"><small style="'+bnSecCss(s,'kicker')+'">'+esc(s.kicker||'')+'</small>'+
+    '<b style="'+bnSecCss(s,'title')+'">'+esc(s.title||'')+'</b><p style="'+bnSecCss(s,'text')+'">'+esc(s.text||'')+'</p>'+
     '<a class="bbtn" style="'+bnSecCss(s,'btn')+'" href="'+esc(href)+'">'+esc(s.btnText||'Lihat Promo')+'</a></div>'+
-    (img?'':'<div class="art"><img src="logo-my-absensi-v3-transparent.png" alt=""></div>')+'</section>';
+    '<div class="art"><img src="logo-my-absensi-v3-transparent.png" alt=""></div></section>';
   }).join('')+'</div>'+
   (slides.length>1?'<span class="count">1 / '+slides.length+'</span>'+
    '<button class="arrow prev" type="button" aria-label="Sebelumnya">&#8249;</button>'+
    '<button class="arrow next" type="button" aria-label="Berikutnya">&#8250;</button>'+
    '<div class="dots">'+slides.map(function(_,i){return '<i data-i="'+i+'"'+(i?'':' class="on"')+'></i>'}).join('')+'</div>':'');
   box.style.display='block';
+  var trackEl=box.querySelector('.track');
+  function bnHeight(i){var el=trackEl&&trackEl.children[i];if(el){box.style.height=el.offsetHeight+'px';box.classList.toggle('imgonly-on',el.classList.contains('imgonly'));}}
+  bnHeight(0);
+  window.addEventListener('resize',function(){bnHeight(box._bnIdx||0)});
   if(slides.length<2)return;
   var idx=0,timer=null,speed=Math.min(15,Math.max(2,d.speed||4))*1000;
   var track=box.querySelector('.track'),count=box.querySelector('.count'),
       dots=box.querySelectorAll('.dots i');
-  function go(i){idx=(i+slides.length)%slides.length;
+  function go(i){idx=(i+slides.length)%slides.length;box._bnIdx=idx;bnHeight(idx);
    track.style.transform='translateX(-'+(idx*100)+'%)';
    count.textContent=(idx+1)+' / '+slides.length;
    dots.forEach(function(el,j){el.classList.toggle('on',j===idx)});}
