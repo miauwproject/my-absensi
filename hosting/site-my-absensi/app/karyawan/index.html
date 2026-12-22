@@ -22,7 +22,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #pwaCloseBtn{background:rgba(255,255,255,.14);color:#fff}
 .pwa-note{font-size:12px;color:#64748b;text-align:center;margin:-4px 0 10px;line-height:1.45}
 </style>
-<!-- My Absensi PWA karyawan code56 — satu source apps/karyawan.html -->
+<!-- My Absensi PWA karyawan code57 — satu source apps/karyawan.html -->
 <title>My Absensi — Miauw Project</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1092,8 +1092,9 @@ body.dark .ci-wib{color:#94a3b8!important}
 <script>
 /* ===== Core (ringkas, inline agar 1 file) ===== */
 var CFG = window.FIREBASE_CONFIG;
-var APP_CODE=56, APP_VER='1.0.'+APP_CODE;
+var APP_CODE=57, APP_VER='1.0.'+APP_CODE;
 var CHANGELOG=[
+ {code:57, ver:'1.0.57', items:['Akun Dev Testing (internal) tidak terkunci karena tanggal masa aktif. Suspend developer tetap mengunci.']},
  {code:56, ver:'1.0.56', items:['Jadwal mengikuti acuan yang owner set di menu Jadwal untuk semua karyawan — tidak ada lagi jam operasional default buatan aplikasi.','Bila jadwal belum diatur owner, status tampil Jadwal belum diatur, bukan telat.','Status telat dan lembur dihitung dari jadwal resmi hari itu; laporan gaji mengikuti acuan yang sama.']},
  {code:55, ver:'1.0.55', items:['Tombol intip password (eye toggle) di layar login: ketuk ikon mata untuk lihat/sembunyikan kata sandi.','Laporan error app ke Firestore (appErrors): helper logError() + window.onerror/unhandledrejection — tulis saja, gagal tulis diam.','Kartu update #updCard in-flow sudah ada (verifikasi item 20): tanpa floating island, progres di dalam kartu.']},
  {code:54, ver:'1.0.54', items:['Pesan tenggang/blokir lisensi kini tampil tanggal + jam habis (fmtHabis).']},
@@ -1400,6 +1401,7 @@ function fmtHabis(d){ if(!d||isNaN(d)) return '—'; var p=function(n){ return S
 function lisensiMati(lic){
   if(!lic) return {mati:true, alasan:'Lisensi tidak ditemukan. Hubungi developer.'};
   if(lic.status==='kadaluarsa') return {mati:true, alasan:'Lisensi perusahaan ini di-suspend / kadaluarsa oleh developer.'};
+  if(lic.devTesting===true && lic.masaAktifUnlimited===true) return {mati:false}; // Dev Testing Unlimited (Dev60)
   if(lic.validUntil){
     var exp=lic.validUntil.toDate?lic.validUntil.toDate():new Date(lic.validUntil);
     if(exp < new Date()){
