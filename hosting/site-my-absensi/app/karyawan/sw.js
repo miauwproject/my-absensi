@@ -1,6 +1,6 @@
 // My Absensi PWA service worker — network-first HTML, JANGAN cache data.
 // Hanya shell statis (ikon/manifest) yang di-cache; data absensi selalu dari jaringan.
-var CACHE = 'absensi-karyawan-v56';
+var CACHE = 'absensi-karyawan-v58';
 var SHELL = ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest'];
 self.addEventListener('install', function(e) {
   e.waitUntil(caches.open(CACHE).then(function(c) { return c.addAll(SHELL); }).then(function() { return self.skipWaiting(); }));
