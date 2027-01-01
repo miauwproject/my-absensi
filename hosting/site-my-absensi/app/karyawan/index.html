@@ -21,8 +21,15 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #pwaInstallBtn{background:#2563eb;color:#fff}
 #pwaCloseBtn{background:rgba(255,255,255,.14);color:#fff}
 .pwa-note{font-size:12px;color:#64748b;text-align:center;margin:-4px 0 10px;line-height:1.45}
+#pwaShortcutModal{position:fixed;inset:0;z-index:99995;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center;font-family:inherit}
+#pwaShortcutModal .sheet{background:#fff;color:#0f172a;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:480px;box-sizing:border-box}
+#pwaShortcutModal h3{margin:0 0 6px;font-size:17px}
+#pwaShortcutModal p{margin:0 0 12px;font-size:13px;color:#475569;line-height:1.5}
+#pwaShortcutModal ol{margin:0 0 14px;padding-left:20px;font-size:14px;line-height:1.65}
+#pwaShortcutModal .done{width:100%;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:#2563eb;color:#fff;font-family:inherit}
+#pwaShortcutRow .pwa-sc-ic{display:inline-flex;vertical-align:-3px;margin-right:6px}
 </style>
-<!-- My Absensi PWA karyawan code58 — satu source apps/karyawan.html -->
+<!-- My Absensi PWA karyawan code59 — satu source apps/karyawan.html -->
 <title>My Absensi — Miauw Project</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1021,7 +1028,7 @@ body.dark .manual-entry{background:#451a03}body.dark .manual-row{background:#1e2
     </ul>
     <h3 style="font-size:15px;margin:10px 0 4px">Pasal 7 — Gaji</h3>
     <ul style="font-size:13px;line-height:1.6;padding-left:18px">
-      <li>Gaji <b>tgl 5</b>, tutup buku <b>tgl 30</b>. Jam kerja standar 10 jam (adjustable).</li>
+      <li>Gaji mengikuti tutup buku yang owner set. <b>Lembur dihitung sejak jam pulang jadwal terakhir yang owner set</b> — pulang lewat jam selesai shift = lembur, telat masuk tidak memotong lembur.</li>
       <li>Gaji = pokok + uang makan + lembur. <b>Tanpa potongan gaji.</b></li>
     </ul>
     <h3 style="font-size:15px;margin:10px 0 4px">Pasal 8 — Data &amp; Privasi</h3>
@@ -1093,7 +1100,7 @@ body.dark .manual-entry{background:#451a03}body.dark .manual-row{background:#1e2
       <li><b>Pastikan kamu di lokasi kantor.</b> Daftar lokasi + radius tampil di layar Absen (radius default 100 m). Di luar radius, tombol ABSEN MASUK tidak bisa ditekan.</li>
       <li><b>Tap ABSEN MASUK.</b> Waktu yang tercatat = waktu kamu menekan tombol, bukan waktu sinkronisasi.</li>
       <li><b>Tepat waktu / Telat:</b> masuk lewat jam shift + toleransi owner (default 1 menit) = TELAT. Toleransi diatur owner, berlaku mulai absen berikutnya.</li>
-      <li><b>Tap ABSEN KELUAR saat pulang.</b> Total jam kerja + lembur dihitung otomatis (jam kerja standar 10 jam/hari; kelebihan jam = lembur).</li>
+      <li><b>Tap ABSEN KELUAR saat pulang.</b> Total jam kerja + lembur dihitung otomatis dari jadwal terakhir yang owner set: <b>lembur sejak jam pulang jadwal</b> (pulang lewat jam selesai shift), telat masuk tidak memotong lembur. Bila jadwal diubah owner, riwayat mengikuti jadwal terakhir.</li>
       <li><b>Lupa absen?</b> Di Beranda ketuk <b>Input Absen Manual</b>, pilih tanggal kosong dalam periode tutup buku, isi jam masuk/pulang + alasan, lalu kirim. Owner menyetujui/menolak; yang disetujui tercatat resmi dan masuk gaji. Lembur otomatis dari jadwal owner.</li>
       <li><b>GPS gagal?</b> Izin lokasi ditolak → izinkan lokasi lalu tekan Refresh. GPS belum dapat sinyal → nyalakan GPS / coba di tempat terbuka, lalu tekan Coba Lagi.</li>
     </ol>
@@ -1130,8 +1137,9 @@ body.dark .manual-entry{background:#451a03}body.dark .manual-row{background:#1e2
 <script>
 /* ===== Core (ringkas, inline agar 1 file) ===== */
 var CFG = window.FIREBASE_CONFIG;
-var APP_CODE=58, APP_VER='1.0.'+APP_CODE;
+var APP_CODE=59, APP_VER='1.0.'+APP_CODE;
 var CHANGELOG=[
+ {code:59, ver:'1.0.59', items:['Lembur dihitung sejak jam pulang jadwal terakhir yang owner set — telat masuk tidak memotong lembur. Popup absen keluar, riwayat, dan status hari ini memakai hitung ulang jadwal terakhir, bukan angka tersimpan lama.','Absen keluar sesudah gaji periode itu diproses owner menandai periode perlu proses ulang (angka slip tidak diubah; slip yang sudah dirilis tetap terkunci).','Panduan absen diperbarui mengikuti aturan lembur jadwal owner.']},
  {code:58, ver:'1.0.58', items:['Input Absen Manual: lupa absen bisa diajukan sekaligus untuk tanggal kosong dalam periode tutup buku, owner menyetujui atau menolak.','Jam masuk/pulang diisi karyawan, lembur dihitung otomatis dari jadwal owner, yang disetujui tercatat dan masuk akumulasi gaji.','Slip gaji menampilkan periode sebelumnya/berjalan dan jumlah hadir manual.']},
  {code:57, ver:'1.0.57', items:['Akun Dev Testing (internal) tidak terkunci karena tanggal masa aktif. Suspend developer tetap mengunci.']},
  {code:56, ver:'1.0.56', items:['Jadwal mengikuti acuan yang owner set di menu Jadwal untuk semua karyawan — tidak ada lagi jam operasional default buatan aplikasi.','Bila jadwal belum diatur owner, status tampil Jadwal belum diatur, bukan telat.','Status telat dan lembur dihitung dari jadwal resmi hari itu; laporan gaji mengikuti acuan yang sama.']},
@@ -1193,6 +1201,68 @@ function shiftResmi(emp,iso,list){
 }
 function menitJamStandar(hhmm){ var p=String(hhmm||'').split(':'); if(p.length<2||isNaN(+p[0])||isNaN(+p[1])) return null; return (+p[0])*60+(+p[1]); }
 function durasiShiftStandar(sh){ var a=menitJamStandar(sh&&sh.mulai),b=menitJamStandar(sh&&sh.selesai); if(a==null||b==null) return null; var d=b-a; if(d<=0)d+=1440; return d; }
+
+/* ===== Satu acuan lembur (code 59) — cermin hitungKejadianStandar Owner =====
+   Jadwal terakhir owner menang; shift aktual koreksi hanya dipakai bila
+   jadwal tanggal itu kosong/belum diatur. Lembur = pulang lewat jam selesai
+   shift (jam pulang jadwal terakhir), telat tidak memotong, bulat 0,1 jam.
+   Semua permukaan karyawan (popup keluar, riwayat, status hari ini,
+   akumulasi manual) hitung ulang dari sini, bukan snapshot lemburJam lama. */
+function hitungKejadianStandarKar(emp,a,tol){
+  if(!a||!a.inTime) return null;
+  var sh=shiftResmi(emp,a.date||TODAY);
+  if((!sh.mulai)&&a.koreksiManual&&a.shiftAktualNama){ var ak=cariShift(a.shiftAktualNama); if(ak){ ak.sumber='koreksi'; sh=ak; } }
+  var dIn=a.inTime.toDate?a.inTime.toDate():new Date(a.inTime);
+  var jamMasuk=a.jamMasukSebenarnya||(String(dIn.getHours()).padStart(2,'0')+':'+String(dIn.getMinutes()).padStart(2,'0'));
+  if(!sh.mulai) return {belum:!!sh.belum,khusus:!!sh.khusus,telat:false,menit:0,jamMasuk:jamMasuk,jamShift:'',namaShift:sh.nama,lemburJam:0,workMinutes:(a.workMinutes==null?null:a.workMinutes),sh:sh};
+  var mulai=menitJamStandar(sh.mulai), dur=durasiShiftStandar(sh), selesai=mulai+dur;
+  var masuk=menitJamStandar(jamMasuk);
+  if(selesai>1440&&masuk<mulai-720) masuk+=1440;
+  var penyesuaian=(a.koreksiManual&&a.bulatStandar!==false&&masuk>mulai)?(masuk-mulai):0;
+  var inDiakui=masuk-penyesuaian;
+  var telatMenit=inDiakui-mulai;
+  var r={belum:false,telat:telatMenit>(tol==null?toleransiTelat():tol),menit:telatMenit,jamMasuk:jamMasuk,jamShift:sh.mulai,namaShift:sh.nama,lemburJam:0,workMinutes:(a.workMinutes==null?null:a.workMinutes),sh:sh};
+  if(a.outTime){
+    var dOut=a.outTime.toDate?a.outTime.toDate():new Date(a.outTime);
+    var jamPulang=a.jamPulangSebenarnya||(String(dOut.getHours()).padStart(2,'0')+':'+String(dOut.getMinutes()).padStart(2,'0'));
+    var pulang=menitJamStandar(jamPulang);
+    var bedaHari=Math.round((new Date(dOut.getFullYear(),dOut.getMonth(),dOut.getDate())-new Date(dIn.getFullYear(),dIn.getMonth(),dIn.getDate()))/86400000);
+    pulang+=Math.max(0,bedaHari)*1440;
+    if(pulang<=masuk&&selesai>1440) pulang+=1440;
+    var tercatat=Math.max(0,pulang-inDiakui);
+    r.workMinutes=tercatat;
+    r.lemburJam=Math.round(Math.min(Math.max(0,pulang-selesai),tercatat)/6)/10;
+  }
+  return r;
+}
+function fmtJamKar(v){ return String(Math.round((+v||0)*10)/10).replace('.',','); }
+/* Periode gaji (ym) yang memuat satu tanggal, mengikuti tutup buku owner —
+   bukan potongan YYYY-MM tanggalnya (tanggal sesudah tutup buku masuk
+   periode berikutnya). */
+function ymDariTanggalPeriodeKar(tanggal){
+  var cand=[String(tanggal||'').slice(0,7)];
+  cand.push(ymBerikut(cand[0])); cand.push(ymSebelumKar(cand[0]));
+  for(var i=0;i<cand.length;i++){ if(!cand[i]) continue; var per=periodeGaji(cand[i]); if(tanggal>=per.start&&tanggal<=per.end) return cand[i]; }
+  return cand[0];
+}
+/* Absen keluar sesudah periode diproses owner: tandai monthly periode itu
+   perlu proses ulang — HANYA flag+alasan+waktu, angka monthly tidak diubah.
+   Belum diproses (monthly tidak ada) = tidak perlu tanda. Sudah dirilis
+   (monthly/payrolls released) = terkunci, tidak ditandai/diubah.
+   Best-effort: gagal tanda tidak menggagalkan absen keluar yang sudah sah. */
+function tandaiProsesUlangKeluarKar(tanggal){
+  if(!CODE||!db||!EMP_ID||!tanggal) return Promise.resolve({ditandai:false,terkunci:false,ym:''});
+  var ym=ymDariTanggalPeriodeKar(tanggal);
+  var base=db.collection('companies').doc(COMPANY?COMPANY.code:CODE);
+  var mRef=base.collection('monthly').doc(ym+'_'+EMP_ID);
+  return Promise.all([mRef.get(),base.collection('payrolls').doc(ym).get()]).then(function(res){
+    var m=res[0], pay=res[1];
+    if((m.exists&&m.data().released)||(pay.exists&&pay.data().released)) return {ditandai:false,terkunci:true,ym:ym};
+    if(!m.exists) return {ditandai:false,terkunci:false,ym:ym};
+    return mRef.update({perluProsesUlang:true,prosesUlangAlasan:'Absen keluar '+tanggal+' sesudah gaji diproses',prosesUlangAt:firebase.firestore.FieldValue.serverTimestamp()})
+      .then(function(){ return {ditandai:true,terkunci:false,ym:ym}; });
+  }).catch(function(){ return {ditandai:false,terkunci:false,ym:ym,gagal:true}; });
+}
 
 function fmtTglID(iso){ if(!iso) return '—'; var p=String(iso).split('-'); if(p.length<3) return iso; var bln=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']; return (+p[2])+' '+bln[+p[1]-1]+' '+p[0]; }
 function tahunKerja(tglMulai){ if(!tglMulai) return 0; var p=String(tglMulai).split('-'); if(p.length<3) return 0; var now=new Date(); if(+p[1]===now.getMonth()+1 && +p[2]===now.getDate()){ var thn=now.getFullYear()-(+p[0]); return thn>0?thn:0; } return 0; }
@@ -1661,9 +1731,11 @@ function renderRiwayatAbsen(){
       if(masuk){ jamHtml='<b class="rw-jam split"><span>'+masuk+'</span><span class="rw-sep">-</span><span>'+(pulang||'\u2014')+'</span></b>'; }
       else{ jamHtml='Belum absen'; jamStyle=' style="color:#dc2626"'; }
       if(a.manualAbsen) shiftTampil=shiftTampil+' · MANUAL';
+      var hitR=(a.inTime&&a.outTime)?hitungKejadianStandarKar(EMP,Object.assign({},a,{date:a.date||r.tgl})):null;
+      if(hitR&&!hitR.belum&&!hitR.khusus) shiftTampil=shiftTampil+' · Lembur '+fmtJamKar(hitR.lemburJam)+' jam';
     }
-    if(jamHtml.indexOf('rw-jam split')>=0){ h+='<div class="kv rw3"><span class="rw-tgl">'+tgl+'</span><span class="rw-shift">'+shiftTampil+'</span>'+jamHtml+'</div>'; }
-    else{ h+='<div class="kv rw3"><span class="rw-tgl">'+tgl+'</span><span class="rw-shift">'+shiftTampil+'</span><b class="rw-jam"'+jamStyle+'>'+jamHtml+'</b></div>'; }
+    if(jamHtml.indexOf('rw-jam split')>=0){ h+='<div class="kv rw3"><span class="rw-tgl">'+tgl+'</span><span class="rw-shift">'+escHtml(shiftTampil)+'</span>'+jamHtml+'</div>'; }
+    else{ h+='<div class="kv rw3"><span class="rw-tgl">'+tgl+'</span><span class="rw-shift">'+escHtml(shiftTampil)+'</span><b class="rw-jam"'+jamStyle+'>'+jamHtml+'</b></div>'; }
   });
   box.innerHTML=h;
   var b2=$('absenRiwayat'); if(b2) b2.innerHTML=h;
@@ -1957,7 +2029,7 @@ function muatStatusHariIni(){
     if(!s.exists){ $('todayStatus').textContent='Belum absen'; CI_STATE='belum'; CI_DATA=null; terapkanCiState(); return; }
     var a=s.data();
     if(a.inTime && !a.outTime){ $('todayStatus').textContent='Masuk '+a.inTime.toDate().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+(a.inLoc?' · '+a.inLoc:'')+' · Pulang —'; CI_STATE='masuk'; CI_DATA=a; terapkanCiState(); }
-    else if(a.outTime){ $('todayStatus').textContent='Selesai · '+a.workMinutes+' mnt'+(a.inLoc?' · '+a.inLoc:''); CI_STATE='selesai'; CI_DATA=a; terapkanCiState(); }
+    else if(a.outTime){ var hitS=hitungKejadianStandarKar(EMP,Object.assign({},a,{date:a.date||TODAY})); var menitS=(hitS&&hitS.workMinutes!=null)?hitS.workMinutes:a.workMinutes; $('todayStatus').textContent='Selesai · '+menitS+' mnt'+((hitS&&!hitS.belum&&!hitS.khusus)?' · Lembur '+fmtJamKar(hitS.lemburJam)+' jam':'')+(a.inLoc?' · '+a.inLoc:''); CI_STATE='selesai'; CI_DATA=a; terapkanCiState(); }
   }, function(){
     // Dokumen absen hari ini belum ada -> rules menolak baca -> artinya belum absen.
     $('todayStatus').textContent='Belum absen'; CI_STATE='belum'; CI_DATA=null; terapkanCiState();
@@ -2025,27 +2097,23 @@ function tapAbsen(jenis){
   } else {
     segarkanShift().then(function(){ return ref.get(); }).then(function(s){
       var a=s.data()||{}; var masuk=a.inTime?a.inTime.toDate():new Date(); var keluar=new Date();
-      // Lembur dari jadwal resmi menu Jadwal: lewat jam selesai shift.
-      // Koreksi owner: shift aktual + penyesuaian bulat standar ikut dihitung.
-      var sh=(a.koreksiManual&&a.shiftAktualNama&&cariShift(a.shiftAktualNama))?cariShift(a.shiftAktualNama):shiftHariIni();
+      // Satu acuan Owner: jadwal terakhir menang (shift aktual koreksi hanya
+      // bila jadwal kosong), lembur sejak jam pulang jadwal terakhir.
+      var jamKeluar=String(keluar.getHours()).padStart(2,'0')+':'+String(keluar.getMinutes()).padStart(2,'0');
+      var hit=hitungKejadianStandarKar(EMP,Object.assign({},a,{date:a.date||TODAY,outTime:keluar,jamPulangSebenarnya:jamKeluar}));
+      var sh=hit?hit.sh:shiftHariIni();
       var menitFisik=Math.max(0,Math.round((keluar-masuk)/60000));
-      var menit=menitFisik, lembur=0;
-      if(sh&&sh.mulai&&sh.selesai){
-        var mulaiM=menitJamStandar(sh.mulai), dur=durasiShiftStandar(sh), selesaiM=mulaiM+dur;
-        var masukM=a.jamMasukSebenarnya?menitJamStandar(a.jamMasukSebenarnya):(masuk.getHours()*60+masuk.getMinutes());
-        if(selesaiM>1440&&masukM<mulaiM-720) masukM+=1440;
-        var penyesuaian=(a.koreksiManual&&a.bulatStandar!==false&&masukM>mulaiM)?(masukM-mulaiM):0;
-        var inDiakui=masukM-penyesuaian;
-        var pulangM=keluar.getHours()*60+keluar.getMinutes();
-        var bedaHari=Math.round((new Date(keluar.getFullYear(),keluar.getMonth(),keluar.getDate())-new Date(masuk.getFullYear(),masuk.getMonth(),masuk.getDate()))/86400000);
-        pulangM+=Math.max(0,bedaHari)*1440;
-        if(pulangM<=masukM&&selesaiM>1440) pulangM+=1440;
-        menit=Math.max(0,pulangM-inDiakui);
-        lembur=Math.min(Math.max(0,pulangM-selesaiM),menit)/60;
-      }
-      var lemburBulat=Math.round(lembur*10)/10;
+      var menit=(hit&&hit.workMinutes!=null)?hit.workMinutes:menitFisik;
+      var lemburBulat=hit?hit.lemburJam:0;
       return ref.set({outTime:now,outLat:lastPos.lat,outLng:lastPos.lng,outDistM:Math.round(d),outLoc:locNama,lemburJam:lemburBulat,workMinutes:menit,shiftNama:sh?sh.nama:'Belum diatur',shiftMulai:(sh&&sh.mulai)||'',shiftSelesai:(sh&&sh.selesai)||'',jadwalSumber:(sh&&sh.sumber)||'',jadwalBelumDiatur:!!(sh&&sh.belum)},{merge:true}).then(function(){
-        showPop('Absen Keluar Berhasil','Absen keluar · '+locNama+' · Total kerja '+Math.floor(menit/60)+' jam '+(menit%60)+' mnt · Lembur '+lemburBulat+' jam'+((sh&&sh.belum)?' · Jadwal belum diatur':''),'ok');
+        // Periode sudah diproses tapi belum rilis -> tandai perlu proses
+        // ulang (flag saja, angka monthly tidak diubah dari app karyawan).
+        return tandaiProsesUlangKeluarKar(a.date||TODAY);
+      }).then(function(tanda){
+        var catatan='';
+        if(tanda&&tanda.ditandai) catatan=' · Gaji periode ini sudah diproses owner — ditandai perlu proses ulang supaya absen ini ikut terhitung';
+        else if(tanda&&tanda.terkunci) catatan=' · Slip periode ini sudah dirilis — angka slip terkunci, hubungi owner bila ada perubahan';
+        showPop('Absen Keluar Berhasil','Absen keluar · '+locNama+' · Total kerja '+Math.floor(menit/60)+' jam '+(menit%60)+' mnt · Lembur '+fmtJamKar(lemburBulat)+' jam'+((sh&&sh.selesai)?' (sejak jam pulang jadwal '+sh.selesai+')':'')+((sh&&sh.belum)?' · Jadwal belum diatur':'')+catatan,'ok');
         RIWAYAT_ABSEN=null; muatStatusHariIni();
       });
     }).catch(function(e){ showPop('Gagal Simpan','Gagal simpan: '+e.message,'err'); });
@@ -2417,7 +2485,7 @@ function muatAbsenManual(){
     dates.forEach(function(t,i){
       var a=atts[i], sh=shiftResmi(EMP,t);
       var row={tanggal:t,sh:sh,existing:a,checked:false,lock:'',badge:'',jamMasuk:'',jamPulang:'',prefillMasuk:sh.mulai||'',prefillPulang:sh.selesai||''};
-      if(a&&a.manualAbsen&&a.inTime){ manualHari++; var hit=manualHitung(sh,a.jamMasukSebenarnya||'',a.jamPulangSebenarnya||''); if(!hit.error){manualLembur+=hit.lemburJam;manualMenit+=hit.tercatatMenit;if(hit.telat)manualTelat++;} }
+      if(a&&a.manualAbsen&&a.inTime){ manualHari++; var hit=hitungKejadianStandarKar(EMP,Object.assign({},a,{date:a.date||t})); if(hit&&hit.workMinutes!=null){manualLembur+=hit.lemburJam;manualMenit+=hit.workMinutes;if(hit.telat)manualTelat++;} }
       if(t>todayStr()){ row.lock='Tanggal masa depan'; row.badge='MASA DEPAN'; }
       else if(sh.khusus){ row.lock='Jadwal '+sh.nama+' — tidak bisa dobel hadir manual'; row.badge=String(sh.nama).toUpperCase(); }
       else if(!sh.mulai){ row.lock='Jadwal belum diatur — hubungi owner'; row.badge='TERKUNCI'; }
@@ -3071,13 +3139,18 @@ function muatSlip(){
   if(!SLIP_YM_KAR||!opsi.some(function(o){return o.ym===SLIP_YM_KAR;})) SLIP_YM_KAR=opsi[1].ym;
   var selSlip=$('slipPeriodePilih'); if(selSlip)selSlip.innerHTML=opsi.map(function(o){return '<option value="'+o.ym+'"'+(o.ym===SLIP_YM_KAR?' selected':'')+'>'+escHtml(o.label)+'</option>';}).join('');
   var ym=SLIP_YM_KAR;
+  SLIP_DATA=null; // jangan sampai PDF periode lain terunduh dari data basi
   var body=$('slipBody');
   var lockedHtml='<div class="warn"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Slip gaji periode ini <b>belum dirilis owner</b> (menunggu rilis owner setelah gaji dibayar). Cek lagi setelah tanggal gajian.</div>';
   // Fase 1 (R2): slip dibaca dari monthly/{ym_EMP_ID} milik sendiri, bukan payrolls totals.
   if(!EMP_ID){ body.innerHTML=lockedHtml; return; }
   return db.collection('companies').doc(COMPANY.code).collection('monthly').doc(ym+'_'+EMP_ID).get().then(function(s){
     if(!s.exists || !s.data().released){
-      body.innerHTML=lockedHtml;
+      // Belum rilis: angka monthly hasil proses terakhir TIDAK ditampilkan
+      // (bisa basi sesudah revisi jadwal/absen) — cukup statusnya. Slip
+      // yang sudah rilis di bawah tetap snapshot rilis, terkunci permanen.
+      var perlu=(s.exists&&s.data().perluProsesUlang)?'<div class="warn" style="margin-top:8px">Ada perubahan absen/jadwal sesudah gaji periode ini diproses — owner perlu proses ulang sebelum slip dirilis.</div>':'';
+      body.innerHTML=lockedHtml+perlu;
       return;
     }
     var m=s.data();
@@ -3087,7 +3160,7 @@ function muatSlip(){
     SLIP_DATA={ym:ym, ymLabel:m.periodLabel||labelPeriode(ym), m:m, rilisTxt:rilisTxt};
     var pot=Math.max(0, ((+m.pokok||0)+(+m.makan||0)+(+m.lembur||0))-(+m.total||0));
     body.innerHTML='<div class="kv"><span>Nama</span><b>'+EMP.name+'</b></div><div class="kv"><span>Jabatan</span><b>'+EMP.jabatan+'</b></div><div class="kv"><span>Hadir</span><b>'+(m.hadir||0)+' hari'+(m.manualHari?' (termasuk MANUAL '+m.manualHari+' hari)':'')+'</b></div><div class="kv"><span>Telat</span><b>'+(m.telat||0)+' hari</b></div><div class="kv"><span>Izin</span><b>'+(m.izin||0)+' hari</b></div><div class="kv"><span>Alpa</span><b>'+(m.alpa||0)+' hari</b></div><div class="kv"><span>Lembur</span><b>'+(m.lemburJam||0)+' jam</b></div><div class="kv"><span>Gaji pokok</span><b>'+fmtRp(m.pokok||0)+'</b></div><div class="kv"><span>Uang makan</span><b>'+fmtRp(m.makan||0)+'</b></div><div class="kv"><span>Uang lembur</span><b>'+fmtRp(m.lembur||0)+'</b></div><div class="kv"><span>Potongan (Kasbon)</span><b>'+fmtRp(pot)+'</b></div><div class="kv"><span>Total diterima</span><b>'+fmtRp(m.total||0)+'</b></div><div style="height:10px"></div><button class="btn btn-teal" onclick="unduhSlipPdf()"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>UNDUH SLIP (PDF)</button>'+(rilisTxt?'<p class="mut" style="margin-top:8px">Dirilis '+rilisTxt+'</p>':'');
-  }).catch(function(){ $('slipBody').innerHTML='<p class="mut">Gagal memuat slip (perlu internet).</p>'; });
+  }).catch(function(){ SLIP_DATA=null; $('slipBody').innerHTML='<p class="mut">Gagal memuat slip (perlu internet).</p>'; });
 }
 </script>
 <div id="toast" class="toast toast-info" style="display:none" onclick="hideToast()"><span class="t-ic" id="toastIc"></span><span id="toastMsg"></span></div>
@@ -3147,6 +3220,14 @@ function muatSlip(){
   <span id="pwaBannerTx">Buka seperti aplikasi, layar penuh tanpa bilah browser. Pertama kali buka dari ikon, login ulang sekali — login email disarankan.</span>
   <div class="row"><button id="pwaInstallBtn" type="button">Pasang</button><button id="pwaCloseBtn" type="button">Nanti</button></div>
 </div>
+<div id="pwaShortcutModal" role="dialog" aria-label="Pasang shortcut layar utama">
+  <div class="sheet">
+    <h3>Pasang Shortcut di Layar Utama</h3>
+    <p id="pwaShortcutTx">Sesudah terpasang, My Absensi dibuka dari ikon di layar utama seperti aplikasi — absen masuk/keluar dan GPS tetap jalan.</p>
+    <ol id="pwaShortcutSteps"></ol>
+    <button class="done" id="pwaShortcutDone" type="button">Mengerti</button>
+  </div>
+</div>
 <script>
 (function(){
   var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -3174,27 +3255,112 @@ function muatSlip(){
       btn.parentNode.insertBefore(p, btn.nextSibling);
     }
   }
-  function labelAll(){ labelNative(); labelGoogle(); }
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent) ||
+          (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  var deferred=null;
+  // Tangkap prompt install sedini mungkin — jangan tergantung banner,
+  // banner yang ditutup 7 hari tidak boleh mematikan tombol shortcut.
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; });
+  window.addEventListener('appinstalled',function(){ deferred=null; standalone=true; renderShortcutRow(); });
+
+  // Panduan izin lokasi iPhone: wording bawaan app menyebut menu Android.
+  function labelGpsIos(){
+    if(!ios) return;
+    var m=document.getElementById('absenMsg');
+    if(m && /Pengaturan HP/.test(m.textContent) && !m.dataset.pwaIos){
+      m.dataset.pwaIos='1';
+      m.innerHTML='<div class="warn"><b>Izin lokasi ditolak.</b> Di iPhone: buka Pengaturan &rarr; Privasi &amp; Keamanan &rarr; Layanan Lokasi (nyalakan), lalu Safari Websites &rarr; Saat Menggunakan App. Balik ke sini dan tekan Coba Lagi.<br><button class="btn btn-teal" style="margin-top:8px" onclick="cekGPS()">Coba Lagi</button></div>';
+    }
+  }
+  // GPS harus segar saat tap absen masuk/keluar: cek ulang berkala selama
+  // layar Absen terbuka + tiap app kembali ke depan (shortcut dibuka lagi).
+  var lastGpsShell=0;
+  function gpsSegar(paksa){
+    if(typeof cekGPS!=='function') return;
+    var scr=document.getElementById('s-absen');
+    if(!scr || !scr.classList.contains('on') || document.hidden) return;
+    var now=Date.now();
+    if(!paksa && now-lastGpsShell<60000) return;
+    lastGpsShell=now; cekGPS();
+  }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) gpsSegar(true); });
+  setInterval(function(){ gpsSegar(false); labelGpsIos(); },5000);
+
+  // ---- Shortcut layar utama: baris permanen di Pengaturan (web saja) ----
+  var SC_ICON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/><path d="M9 7h6M9 11h6"/></svg>';
+  function shortcutSteps(){
+    if(ios) return ['Buka halaman ini di <b>Safari</b> (bukan Chrome).',
+      'Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bawah layar.',
+      'Geser ke bawah, ketuk <b>Tambah ke Layar Utama</b>.',
+      'Ketuk <b>Tambah</b> di kanan atas. Ikon My Absensi muncul di layar utama.',
+      'Buka dari ikon itu, login email sekali, izinkan <b>Lokasi</b> saat diminta — absen masuk/keluar langsung bisa.'];
+    return ['Ketuk menu <b>⋮</b> di kanan atas Chrome.',
+      'Ketuk <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.',
+      'Ketuk <b>Instal / Tambah</b>. Ikon My Absensi muncul di layar utama.',
+      'Buka dari ikon itu, login email sekali, izinkan <b>Lokasi</b> saat diminta — absen masuk/keluar langsung bisa.'];
+  }
+  function bukaShortcut(){
+    if(standalone) return;
+    if(deferred){ deferred.prompt();
+      deferred.userChoice.then(function(r){ if(r && r.outcome==='accepted') standalone=true; deferred=null; renderShortcutRow(); });
+      return; }
+    var modal=document.getElementById('pwaShortcutModal');
+    document.getElementById('pwaShortcutSteps').innerHTML =
+      shortcutSteps().map(function(s){ return '<li>'+s+'</li>'; }).join('');
+    modal.style.display='flex';
+  }
+  document.getElementById('pwaShortcutDone').onclick=function(){
+    document.getElementById('pwaShortcutModal').style.display='none'; };
+  document.getElementById('pwaShortcutModal').addEventListener('click',function(e){
+    if(e.target===this) this.style.display='none'; });
+  function renderShortcutRow(){
+    var scr=document.getElementById('s-pengaturan');
+    if(!scr) return;
+    var row=document.getElementById('pwaShortcutRow');
+    if(!row){
+      var ownerList=scr.querySelector('.menu-list:last-of-type');
+      if(ownerList){
+        row=document.createElement('button');
+        row.className='menu-row'; row.id='pwaShortcutRow'; row.type='button';
+        row.innerHTML='<span class="menu-ic">'+SC_ICON+'</span><span class="menu-tx"><span class="menu-t">Shortcut Layar Utama</span><br><span class="menu-s" id="pwaShortcutSub"></span></span><span class="menu-ch">›</span>';
+        ownerList.appendChild(row);
+      } else {
+        var card=scr.querySelector('.card');
+        if(!card) return;
+        row=document.createElement('div');
+        row.className='setrow'; row.id='pwaShortcutRow';
+        row.innerHTML='<span><b><span class="pwa-sc-ic">'+SC_ICON+'</span>Shortcut Layar Utama</b><br><span class="mut" id="pwaShortcutSub"></span></span><span class="arr">›</span>';
+        card.appendChild(row);
+      }
+      row.addEventListener('click',bukaShortcut);
+    }
+    var sub=document.getElementById('pwaShortcutSub');
+    if(sub) sub.textContent = standalone
+      ? 'Sudah terpasang — dibuka dari ikon layar utama'
+      : 'Pasang ikon My Absensi di layar utama HP';
+    row.style.opacity = standalone ? '.55' : '';
+  }
+  function labelAll(){ labelNative(); labelGoogle(); renderShortcutRow(); labelGpsIos(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',labelAll); else labelAll();
   var n=0, iv=setInterval(function(){ labelAll(); if(++n>=15) clearInterval(iv); },2000);
+
   // Banner Add to Home Screen bila belum standalone (sekali per 7 hari bila ditutup).
   if(standalone) return;
   var KEY='pwa_banner_tutup_karyawan';
   try{ if(Date.now()- (+localStorage.getItem(KEY)||0) < 7*864e5) return; }catch(e){}
   var banner=document.getElementById('pwaBanner'), tx=document.getElementById('pwaBannerTx'),
-      btn=document.getElementById('pwaInstallBtn'), deferred=null;
-  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+      btn=document.getElementById('pwaInstallBtn');
   function show(){ banner.style.display='block'; }
   document.getElementById('pwaCloseBtn').onclick=function(){
     banner.style.display='none'; try{localStorage.setItem(KEY,String(Date.now()));}catch(e){} };
   if(ios){
     tx.textContent='Ketuk tombol Bagikan di Safari, lalu "Tambah ke Layar Utama". Pertama kali buka dari ikon, login ulang sekali — login email disarankan.';
-    btn.textContent='Mengerti'; btn.onclick=document.getElementById('pwaCloseBtn').onclick;
+    btn.textContent='Lihat Cara'; btn.onclick=function(){ banner.style.display='none'; bukaShortcut(); };
     setTimeout(show,1500);
   } else {
-    window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; show(); });
-    btn.onclick=function(){ if(!deferred) return; deferred.prompt();
-      deferred.userChoice.then(function(){ banner.style.display='none'; deferred=null; }); };
+    if(deferred) show();
+    window.addEventListener('beforeinstallprompt',function(){ show(); });
+    btn.onclick=function(){ banner.style.display='none'; bukaShortcut(); };
   }
 })();
 </script>
