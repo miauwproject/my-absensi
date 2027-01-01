@@ -29,7 +29,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #pwaShortcutModal .done{width:100%;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:#2563eb;color:#fff;font-family:inherit}
 #pwaShortcutRow .pwa-sc-ic{display:inline-flex;vertical-align:-3px;margin-right:6px}
 </style>
-<!-- My Absensi PWA karyawan code64 — satu source apps/karyawan.html -->
+<!-- My Absensi PWA karyawan code65 — satu source apps/karyawan.html -->
 <title>My Absensi — Miauw Project</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1138,8 +1138,9 @@ body.dark .manual-entry{background:#451a03}body.dark .manual-row{background:#1e2
 <script>
 /* ===== Core (ringkas, inline agar 1 file) ===== */
 var CFG = window.FIREBASE_CONFIG;
-var APP_CODE=64, APP_VER='1.0.'+APP_CODE;
+var APP_CODE=65, APP_VER='1.0.'+APP_CODE;
 var CHANGELOG=[
+ {code:65, ver:'1.0.65', items:['Kasbon yang sudah lunas kepotong (sisa Rp0) tidak lagi ditagih konfirmasi Sudah Diterima — pengingat dan tombolnya hilang, riwayat berlabel LUNAS dipotong sebagai kasbon belum terkonfirmasi.']},
  {code:64, ver:'1.0.64', items:['Pembaruan sinkron Owner83: kasbon DISETUJUI yang belum diserahkan selalu dipin paling atas di owner dengan tombol Tandai Sudah Dibayar, jadi tombol konfirmasi Sudah Diterima di karyawan muncul sesudah owner menandai dibayar. Kasbon yang sudah diterima tidak perlu ditandai lagi.']},
  {code:63, ver:'1.0.63', items:['Pembaruan sinkron Owner82: daftar kasbon owner kini memin kasbon belum diserahkan paling atas, jadi tombol konfirmasi Sudah Diterima muncul sesudah owner menandai sudah dibayar.']},
  {code:62, ver:'1.0.62', items:['Slip gaji bisa direvisi owner bila ada koreksi (mis. kasbon belum terpotong). Selama revisi, slip lama tetap tampil dengan banner Sedang direvisi owner.','Begitu slip revisi dirilis, slip lama otomatis hilang dan kamu hanya melihat slip terbaru berlabel Slip Revisi beserta alasannya. Tidak ada riwayat slip lama yang membingungkan.','Potongan penyesuaian revisi (kelebihan bayar periode sebelumnya yang dipotong periode ini) tampil sebagai baris tersendiri di slip.']},
@@ -2800,7 +2801,7 @@ function renderKbLimit(){
 }
 function renderPengingatKasbonKar(rows){
   var el=$('kbReminder'); if(!el) return;
-  var belum=(rows||[]).filter(function(r){ return r.status==='disetujui'||r.status==='lunas'; }).filter(function(r){ return (r.serahStatus||'belum')==='diserahkan'; });
+  var belum=(rows||[]).filter(function(r){ return r.status==='disetujui'||r.status==='lunas'; }).filter(function(r){ return (r.serahStatus||'belum')==='diserahkan' && Math.max(0,(+r.amount||0)-(+r.paidAmount||0))>0; });
   if(!belum.length){ el.style.display='none'; el.innerHTML=''; return; }
   el.style.display='';
   el.innerHTML='<div class="card" style="border:2px solid #f59e0b;background:#fffbeb"><h2>Kasbon Menunggu Konfirmasi Kamu</h2><p style="font-size:14px;line-height:1.55">Owner sudah menandai kasbon dibayar: <b>'+belum.map(function(r){ return fmtRp(r.amount||0); }).join(', ')+'</b>. Bila uangnya sudah kamu terima, konfirmasi sekarang supaya potongan gaji tercatat benar.</p><button class="btn btn-teal" onclick="bukaKasbon()">Buka Kasbon — Sudah Diterima</button></div>';
@@ -2845,17 +2846,18 @@ function muatKasbonSaya(){
       var tag=r.status==='lunas'?'<span class="tag green">✓ LUNAS</span>':r.status==='disetujui'?'<span class="tag green">✓ DISETUJUI</span>':r.status==='ditolak'?'<span class="tag red">✗ DITOLAK</span>':'<span class="tag amber">Menunggu Persetujuan</span>';
       var note='';
       if(r.status==='lunas'&&(r.serahStatus||'belum')==='diterima') note='<div class="al">Lunas — sudah dibayar penuh '+fmtRp(r.amount||0)+'.</div>';
+      else if((r.status==='lunas'||r.status==='disetujui')&&(r.serahStatus||'belum')==='diserahkan'&&sisa<=0) note='<div class="al">LUNAS — dipotong sebagai kasbon belum terkonfirmasi'+(r.potongKeputusanPeriod?' (keputusan owner '+escHtml(labelPeriode(r.potongKeputusanPeriod))+')':'')+'. Sudah dibayar '+fmtRp(dibayar)+' · Sisa utang '+fmtRp(sisa)+'.</div>';
       else if(r.status==='disetujui'||r.status==='lunas'){
         note='<div class="al">Disetujui owner · Sudah dibayar '+fmtRp(dibayar)+' · Sisa utang '+fmtRp(sisa)+'.</div><div class="al">'+escHtml(serahLabelKasbon(r))+'</div>';
         if(r.bayarMetode) note+='<div class="al">Cara bayar owner: '+(r.bayarMetode==='transfer'?'Transfer':'Tunai')+(r.bayarTanggal?' · '+escHtml(fmtTglID(r.bayarTanggal)):'')+(r.bayarBukti?' · Bukti/referensi: '+escHtml(r.bayarBukti):'')+'.</div>';
         if((r.serahStatus||'belum')==='diserahkan'&&r.potongKeputusan) note+='<div class="al">Keputusan owner periode '+escHtml(labelPeriode(r.potongKeputusanPeriod||''))+': '+(r.potongKeputusan==='potong'?'potong sebagai kasbon belum terkonfirmasi':'tunda potongan ke periode berikut')+'.</div>';
-        if((r.serahStatus||'belum')==='diserahkan') note+='<div class="al">Potongan gaji berlaku setelah kamu konfirmasi terima.</div>';
+        if((r.serahStatus||'belum')==='diserahkan'&&sisa>0) note+='<div class="al">Potongan gaji berlaku setelah kamu konfirmasi terima.</div>';
         else if((r.serahStatus||'belum')==='diterima') note+='<div class="al">Potongan gaji '+escHtml(labelPeriode(r.potongPeriod||r.period||''))+' (lihat Potongan Kasbon di slip gaji).</div>';
       }
       else if(r.status==='ditolak') note='<div class="al">Catatan owner: '+escHtml(r.note||'—')+'</div>';
       else note='<div class="al">Menunggu persetujuan owner.</div>';
       var btns='';
-      if((r.status==='disetujui'||r.status==='lunas') && (r.serahStatus||'belum')==='diserahkan') btns+='<button class="btn btn-green" style="flex:1" onclick="konfirmasiTerimaKasbon(\''+r._id+'\')">✓ Sudah Diterima</button>';
+      if((r.status==='disetujui'||r.status==='lunas') && (r.serahStatus||'belum')==='diserahkan' && sisa>0) btns+='<button class="btn btn-green" style="flex:1" onclick="konfirmasiTerimaKasbon(\''+r._id+'\')">✓ Sudah Diterima</button>';
       if(r.status==='disetujui' && (r.serahStatus||'belum')==='diterima' && sisa>0) btns+='<button class="btn btn-teal" style="flex:1" onclick="bukaBayarSebagian(\''+r._id+'\')">Bayar Sebagian</button>';
       if(btns) note+='<div style="display:flex;gap:8px;margin-top:8px">'+btns+'</div>';
       h+='<div class="req"><div class="top"><div><div class="nm">'+fmtRp(r.amount||0)+' — '+escHtml(labelPeriode(r.period||''))+'</div><div class="jb">Alasan: '+escHtml(r.reason||'')+'</div></div>'+tag+'</div>'+note+'</div>';
