@@ -29,7 +29,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #pwaShortcutModal .done{width:100%;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:#2563eb;color:#fff;font-family:inherit}
 #pwaShortcutRow .pwa-sc-ic{display:inline-flex;vertical-align:-3px;margin-right:6px}
 </style>
-<!-- My Absensi PWA karyawan code65 — satu source apps/karyawan.html -->
+<!-- My Absensi PWA karyawan code66 — satu source apps/karyawan.html -->
 <title>My Absensi — Miauw Project</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1138,8 +1138,9 @@ body.dark .manual-entry{background:#451a03}body.dark .manual-row{background:#1e2
 <script>
 /* ===== Core (ringkas, inline agar 1 file) ===== */
 var CFG = window.FIREBASE_CONFIG;
-var APP_CODE=65, APP_VER='1.0.'+APP_CODE;
+var APP_CODE=66, APP_VER='1.0.'+APP_CODE;
 var CHANGELOG=[
+ {code:66, ver:'1.0.66', items:['Pembaruan sinkron Owner85: hapus karyawan dicegah bila absensi/slip periode belum final, dan hapus menjadi sampah 30 hari yang bisa dipulihkan owner.']},
  {code:65, ver:'1.0.65', items:['Kasbon yang sudah lunas kepotong (sisa Rp0) tidak lagi ditagih konfirmasi Sudah Diterima — pengingat dan tombolnya hilang, riwayat berlabel LUNAS dipotong sebagai kasbon belum terkonfirmasi.']},
  {code:64, ver:'1.0.64', items:['Pembaruan sinkron Owner83: kasbon DISETUJUI yang belum diserahkan selalu dipin paling atas di owner dengan tombol Tandai Sudah Dibayar, jadi tombol konfirmasi Sudah Diterima di karyawan muncul sesudah owner menandai dibayar. Kasbon yang sudah diterima tidak perlu ditandai lagi.']},
  {code:63, ver:'1.0.63', items:['Pembaruan sinkron Owner82: daftar kasbon owner kini memin kasbon belum diserahkan paling atas, jadi tombol konfirmasi Sudah Diterima muncul sesudah owner menandai sudah dibayar.']},
