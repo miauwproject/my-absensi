@@ -29,7 +29,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #pwaShortcutModal .done{width:100%;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:#2563eb;color:#fff;font-family:inherit}
 #pwaShortcutRow .pwa-sc-ic{display:inline-flex;vertical-align:-3px;margin-right:6px}
 </style>
-<!-- My Absensi PWA owner code84 — satu source apps/owner.html -->
+<!-- My Absensi PWA owner code85 — satu source apps/owner.html -->
 <title>My Absensi Owner — Miauw Project</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -885,6 +885,7 @@ body.dark #rmCal .d.rm-locked{background:#0f172a!important;color:#475569!importa
     <p class="mut" id="karMsg" style="margin-top:8px"></p>
   </div>
   <div class="card"><h2>Daftar Karyawan</h2><div id="karList"><p class="mut">Memuat…</p></div></div>
+  <div class="card"><h2>Sampah Karyawan (30 hari)</h2><p class="mut">Karyawan yang dihapus masuk sini dulu, bisa dipulihkan sebagai nonaktif. Karyawan yang punya absensi/slip periode belum final tidak bisa dihapus — nonaktifkan saja.</p><div id="trashKarList"><p class="mut">Memuat…</p></div></div>
 </div>
 
 <!-- PERMINTAAN JADWAL -->
@@ -1542,7 +1543,7 @@ body.dark #rmCal .d.rm-locked{background:#0f172a!important;color:#475569!importa
 </nav>
 
 <script>
-var CFG=window.FIREBASE_CONFIG, APP_CODE=84, APP_VER='1.0.'+APP_CODE;
+var CFG=window.FIREBASE_CONFIG, APP_CODE=85, APP_VER='1.0.'+APP_CODE;
 var db=null, auth=null, COMPANY=null, CODE=null, UID=null, RULES=null, EMPS=[];
 /* ===== Item 7 (code 70): laporan error app ke Firestore (appErrors) — tulis saja, gagal tulis diam, tanpa loop ===== */
 var APP_NAME='owner';
@@ -3334,6 +3335,7 @@ function doLogin(){
 }
 function doLogout(){ RK_CACHE={}; RK_ROWS=[]; RK_PER=null; if(auth) auth.signOut(); $('mainNav').style.display='none'; NAVHIST=[]; COMPANY=null; CODE=null; var hc=$('hdrCompany'); if(hc) hc.textContent='—'; var hcc=$('hdrCompanyCode'); if(hcc) hcc.textContent='—'; var im=$('hdrLogo'); if(im){ im.style.display='none'; im.removeAttribute('src'); } var fb=$('hdrLogoFallback'); if(fb) fb.style.display='flex'; show('login'); }
 var CHANGELOG=[
+ {code:85, ver:'1.0.85', items:['Pencegahan hapus karyawan: karyawan yang punya absensi atau slip periode belum final (belum rilis/sedang revisi/perlu proses ulang) tidak bisa dihapus — diarahkan nonaktifkan saja supaya slip tetap bisa diproses.','Hapus karyawan sekarang soft-delete: masuk Sampah Karyawan 30 hari di menu Karyawan, bisa dipulihkan sebagai nonaktif, konfirmasi 2 lapis ketik nama persis.']},
  {code:84, ver:'1.0.84', items:['Kasbon yang sudah lunas kepotong (sisa Rp0) tidak lagi tampil di Menunggu Konfirmasi Karyawan — badge dan tombol Potong/Tunda/Batalkan hilang, pindah ke riwayat Sudah Diproses berlabel LUNAS dipotong sebagai kasbon belum terkonfirmasi.','Rilis slip periode berikut tidak lagi diblokir kasbon sisa Rp0, dan keputusan potongan yang sudah diterapkan tidak bisa dibalik. Data lama tidak perlu diubah, tampilannya langsung benar.']},
  {code:83, ver:'1.0.83', items:['Kasbon status DISETUJUI yang belum diserahkan kini selalu tampil dipin paling atas di semua perusahaan (tidak tertutup batas daftar maupun pencarian nama) dengan tombol Tandai Sudah Dibayar ke Karyawan — owner isi cara bayar tunai/transfer + bukti, konfirmasi 2 lapis.','Sesudah owner menandai dibayar, tombol konfirmasi Sudah Diterima muncul di karyawan; proses/proses ulang gaji sesudahnya memasukkan potongan ke periode yang sesuai, anti-dobel satu catatan potongan per kasbon per periode.','Badge kasbon kini juga menghitung kasbon disetujui yang belum diserahkan. Kasbon yang sudah diterima/lunas tidak ada tombol tandai ulang. Slip yang sudah rilis tetap terkunci — buka kunci periode dulu untuk generate ulang slip revisi.']},
  {code:82, ver:'1.0.82', items:['Daftar kasbon Sudah Diproses: kasbon disetujui yang belum diserahkan kini selalu dipin paling atas tanpa batas 10, jadi tombol Tandai Sudah Dibayar selalu terjangkau.','Sisa daftar kasbon bisa dicari per nama karyawan dan dimuat bertahap dengan tombol Muat lagi.','Header menu Kasbon kini menampilkan nama + kode perusahaan yang sedang dibuka, biar tidak ketuker antar perusahaan.']},
@@ -3906,6 +3908,7 @@ function renderKarList(){
     $('karList').appendChild(b);
   }
   isiLokasiDropdown();
+  muatTrashKaryawan();
   hitungBadgePermintaan();
   hitungBadgeKasbon();
 }
@@ -4324,31 +4327,97 @@ function doTambahKaryawan(nama,jab,email,pass,nik){
     finish(null).then(function(){ resetFormKaryawan(); muatKarUlang(); popupKaryawanDitambah(emp,empRef.id,nama,nik,''); }).catch(function(e){ showPop('Gagal Tambah Karyawan','Gagal: '+e.message,'err'); });
   }
 }
+function alasanBlokirHapus(attRows, monRows, payMap){
+  var blokir=[];
+  (monRows||[]).forEach(function(m){
+    if(m.revising===true) blokir.push('slip periode '+m.period+' sedang direvisi');
+    else if(m.released!==true) blokir.push('slip periode '+m.period+' belum rilis final');
+    else if(m.perluProsesUlang===true) blokir.push('periode '+m.period+' perlu proses ulang');
+  });
+  var ymAtt={};
+  (attRows||[]).forEach(function(a){ if(a.date) ymAtt[String(a.date).slice(0,7)]=1; });
+  Object.keys(ymAtt).forEach(function(ym){
+    var p=(payMap||{})[ym];
+    if(!p || p.released!==true || p.revising===true) blokir.push('absensi periode '+ym+' belum final (slip belum rilis)');
+  });
+  return blokir.filter(function(v,i,a){ return a.indexOf(v)===i; });
+}
 function hapusKaryawan(empId, nama){
   if(cekGrace()) return;
-  if(!confirm('Hapus karyawan '+nama+'? Data karyawan dihapus. Akun login akan dihapus oleh Dev — email bisa dipakai lagi setelah Dev menghapusnya. Riwayat absensi tetap tersimpan.')) return;
-  var empRef=db.collection('companies').doc(CODE).collection('employees').doc(empId);
-  // K2: Owner TIDAK baca secret/password. Secret DITAHAN untuk Dev (antrean Hapus Akun Auth).
-  // Ada/tidaknya secret disimpulkan dari emp.uid (dibuat dgn password => secret ditulis saat tambah).
-  empRef.get().then(function(s){
-    var empData=s.exists?s.data():null;
-    var uid=empData ? (empData.uid||null) : null;
+  var base=db.collection('companies').doc(CODE);
+  var empRef=base.collection('employees').doc(empId);
+  Promise.all([
+    empRef.get(),
+    base.collection('attendance').where('empDocId','==',empId).get(),
+    base.collection('monthly').where('empId','==',empId).get(),
+    base.collection('payrolls').get()
+  ]).then(function(res){
+    var empData=res[0].exists?res[0].data():null;
+    if(!empData) throw new Error('Data karyawan tidak ditemukan.');
+    var att=[]; res[1].forEach(function(d){ att.push(d.data()); });
+    var mon=[]; res[2].forEach(function(d){ mon.push(d.data()); });
+    var pay={}; res[3].forEach(function(d){ pay[d.id]=d.data(); });
+    var blokir=alasanBlokirHapus(att,mon,pay);
+    if(blokir.length){
+      showPop('Hapus Diblokir','Karyawan '+nama+' tidak bisa dihapus: '+blokir.join('; ')+'. Nonaktifkan saja karyawan ini (Edit Data → status Nonaktif) supaya absensi dan slip tetap bisa diproses. Hapus baru boleh sesudah semua periode final/rilis.','err');
+      return null;
+    }
+    if(!confirm('Hapus karyawan '+nama+'? Karyawan dipindah ke Sampah Karyawan 30 hari dan bisa dipulihkan. Riwayat absensi tetap tersimpan.')) return null;
+    var ketik=prompt('Konfirmasi lapis 2: ketik nama persis "'+nama+'" untuk memindahkan ke sampah.');
+    if(ketik!==nama){ showPop('Dibatalkan','Nama tidak sama persis, karyawan tidak dihapus.','info'); return null; }
+    var uid=empData.uid||null;
     var b=db.batch();
+    b.set(base.collection('employeeTrash').doc(empId), {
+      empId:empId, name:empData.name||nama, email:empData.email||'', uid:uid||'',
+      employee:empData, status:'trash',
+      deletedAt:firebase.firestore.FieldValue.serverTimestamp(),
+      deletedBy:(auth&&auth.currentUser&&auth.currentUser.email)||'owner',
+      expiresAt:Date.now()+30*24*3600*1000
+    });
     b.delete(empRef);
-    b.delete(db.collection('companies').doc(CODE).collection('directory').doc(empId));
+    b.delete(base.collection('directory').doc(empId));
     if(uid){
       b.delete(db.collection('users').doc(uid));
-      b.delete(db.collection('companies').doc(CODE).collection('members').doc(uid));
+      b.delete(base.collection('members').doc(uid));
     }
-    b.delete(db.collection('companies').doc(CODE).collection('members').doc(empId));
+    b.delete(base.collection('members').doc(empId));
     return b.commit().then(function(){ return empData; });
   }).then(function(empData){
+    if(!empData) return;
     EMPS=EMPS.filter(function(x){ return x.id!==empId; });
-    var msg='Karyawan '+nama+' dihapus. Akun login akan dihapus oleh Dev — email bisa dipakai lagi setelah Dev menghapusnya.';
-    if(!(empData && empData.uid)) msg='Karyawan '+nama+' dihapus. (Akun login Google / tanpa password tersimpan: hapus manual di Firebase Console → Authentication kalau email mau dipakai lagi.)';
-    muatKar();
-    showPop('Karyawan Dihapus',msg,'ok');
+    muatKarUlang();
+    showPop('Karyawan Dipindah ke Sampah','Karyawan '+nama+' masuk Sampah Karyawan 30 hari. Pulihkan dari menu Karyawan → Sampah Karyawan bila salah hapus (kembali sebagai nonaktif, akun login tidak ikut pulih).','ok');
   }).catch(function(e){ showPop('Gagal Hapus Karyawan','Gagal hapus: '+e.message,'err'); });
+}
+function muatTrashKaryawan(){
+  var el=$('trashKarList'); if(!el||!CODE||!db) return;
+  db.collection('companies').doc(CODE).collection('employeeTrash').get().then(function(qs){
+    var rows=[]; qs.forEach(function(d){ var r=d.data(); r.id=d.id; rows.push(r); });
+    if(!rows.length){ el.innerHTML='<p class="mut">Sampah kosong. Karyawan yang dihapus tampil di sini 30 hari dan bisa dipulihkan.</p>'; return; }
+    var html='';
+    rows.forEach(function(r){
+      var sisa=Math.max(0,Math.ceil(((+r.expiresAt||0)-Date.now())/86400000));
+      html+='<div class="row"><span><b>'+escHtml(r.name||'—')+'</b><br><span class="mut">'+escHtml(r.email||'')+' · dihapus oleh '+escHtml(r.deletedBy||'owner')+' · sisa '+sisa+' hari di sampah</span></span><button class="btn btn-blue" style="width:auto;padding:6px 12px;font-size:12px" onclick="pulihkanTrashKaryawan(\''+r.id+'\')">Pulihkan</button></div>';
+    });
+    el.innerHTML=html;
+  }).catch(function(e){ el.innerHTML='<p class="mut">Sampah belum bisa dimuat: '+escHtml(e.message)+'</p>'; });
+}
+function pulihkanTrashKaryawan(empId){
+  var base=db.collection('companies').doc(CODE);
+  base.collection('employeeTrash').doc(empId).get().then(function(s){
+    if(!s.exists) throw new Error('Data sampah tidak ditemukan.');
+    var r=s.data(), emp=Object.assign({},r.employee||{});
+    emp.active=false;
+    if(!confirm('Pulihkan '+(r.name||'karyawan ini')+' sebagai NONAKTIF? Akun login tidak ikut pulih.')) return null;
+    var b=db.batch();
+    b.set(base.collection('employees').doc(empId), emp);
+    b.delete(base.collection('employeeTrash').doc(empId));
+    return b.commit().then(function(){ return r; });
+  }).then(function(r){
+    if(!r) return;
+    muatKarUlang();
+    showPop('Karyawan Dipulihkan',(r.name||'Karyawan')+' kembali sebagai nonaktif. Aktifkan lagi lewat Edit Data bila perlu (cek slot dulu).','ok');
+  }).catch(function(e){ showPop('Gagal Pulihkan','Gagal: '+e.message,'err'); });
 }
 function resetPassKar(email, nama){
   if(cekGrace()) return;
