@@ -29,7 +29,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #pwaShortcutModal .done{width:100%;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:#2563eb;color:#fff;font-family:inherit}
 #pwaShortcutRow .pwa-sc-ic{display:inline-flex;vertical-align:-3px;margin-right:6px}
 </style>
-<!-- My Absensi PWA karyawan code59 — satu source apps/karyawan.html -->
+<!-- My Absensi PWA karyawan code60 — satu source apps/karyawan.html -->
 <title>My Absensi — Miauw Project</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1137,8 +1137,9 @@ body.dark .manual-entry{background:#451a03}body.dark .manual-row{background:#1e2
 <script>
 /* ===== Core (ringkas, inline agar 1 file) ===== */
 var CFG = window.FIREBASE_CONFIG;
-var APP_CODE=59, APP_VER='1.0.'+APP_CODE;
+var APP_CODE=60, APP_VER='1.0.'+APP_CODE;
 var CHANGELOG=[
+ {code:60, ver:'1.0.60', items:['Tanggal Libur, jadwal belum diatur, izin, dan cuti tidak dihitung alpa. Riwayat dan status hari ini menampilkan Libur / Jadwal belum diatur / Izin / Cuti apa adanya, bukan Belum absen.','Jadwal yang belum diatur owner benar-benar kosong, walau perusahaan hanya punya satu shift. Karyawan tetap bisa absen hadir; telat dan lembur belum dihitung sampai owner mengatur jadwal, lalu dihitung ulang otomatis.']},
  {code:59, ver:'1.0.59', items:['Lembur dihitung sejak jam pulang jadwal terakhir yang owner set — telat masuk tidak memotong lembur. Popup absen keluar, riwayat, dan status hari ini memakai hitung ulang jadwal terakhir, bukan angka tersimpan lama.','Absen keluar sesudah gaji periode itu diproses owner menandai periode perlu proses ulang (angka slip tidak diubah; slip yang sudah dirilis tetap terkunci).','Panduan absen diperbarui mengikuti aturan lembur jadwal owner.']},
  {code:58, ver:'1.0.58', items:['Input Absen Manual: lupa absen bisa diajukan sekaligus untuk tanggal kosong dalam periode tutup buku, owner menyetujui atau menolak.','Jam masuk/pulang diisi karyawan, lembur dihitung otomatis dari jadwal owner, yang disetujui tercatat dan masuk akumulasi gaji.','Slip gaji menampilkan periode sebelumnya/berjalan dan jumlah hadir manual.']},
  {code:57, ver:'1.0.57', items:['Akun Dev Testing (internal) tidak terkunci karena tanggal masa aktif. Suspend developer tetap mengunci.']},
@@ -1176,8 +1177,9 @@ function togglePw(btn){ try{ var w=btn&&btn.parentNode; var inp=w?w.querySelecto
 var SHIFTS=[];
 /* Standar jadwal: TIDAK ada default jam operasional buatan aplikasi.
    Acuan tunggal menu Jadwal owner: jadwal per tanggal > default karyawan
-   yang owner set (harus ada di daftar shift perusahaan) > satu-satunya
-   shift perusahaan (berlaku semua karyawan) > Jadwal belum diatur.
+   yang owner set (harus ada di daftar shift perusahaan) > Jadwal belum
+   diatur. Default kosong benar-benar kosong walau perusahaan hanya
+   punya satu shift (code 79/60).
    Nama shift lama yang tidak ada di daftar TIDAK dihidupkan jadi 08:00. */
 function daftarShiftValid(list){
   return (list||[]).filter(function(s){ return s&&s.nama&&/^\d{1,2}:\d{2}$/.test(s.mulai||'')&&/^\d{1,2}:\d{2}$/.test(s.selesai||''); })
@@ -1196,7 +1198,6 @@ function shiftResmi(emp,iso,list){
     return {nama:'Belum diatur',mulai:null,selesai:null,belum:true,sumber:'jadwal',namaDiminta:jd}; }
   var def=(emp&&emp.shift)||'';
   if(def){ var g=cariShift(def,l); if(g){ g.sumber='default'; return g; } }
-  if(l.length===1){ var satu={nama:l[0].nama,mulai:l[0].mulai,selesai:l[0].selesai,sumber:'tunggal'}; return satu; }
   return {nama:'Belum diatur',mulai:null,selesai:null,belum:true,sumber:'belum'};
 }
 function menitJamStandar(hhmm){ var p=String(hhmm||'').split(':'); if(p.length<2||isNaN(+p[0])||isNaN(+p[1])) return null; return (+p[0])*60+(+p[1]); }
@@ -1718,11 +1719,14 @@ function renderRiwayatAbsen(){
   rows.forEach(function(r){
     var dt=new Date(r.tgl+'T00:00:00');
     var hari=['Min','Sen','Sel','Rab','Kam','Jum','Sab'][dt.getDay()];
-    var sh=shiftResmi(EMP,r.tgl).nama;
+    var shObj=shiftResmi(EMP,r.tgl), sh=shObj.nama;
     var tgl=hari+', '+dt.getDate()+' '+namaBulanKar(dt.getMonth()).slice(0,3)+' '+dt.getFullYear();
     var libur=(typeof HARI_LIBUR!=='undefined' && HARI_LIBUR)?HARI_LIBUR[r.tgl]:null;
     var shiftTampil=sh, jamHtml='', jamStyle='';
-    if(sh==='Libur'||libur){ shiftTampil='Libur'; jamHtml='\u2014'; jamStyle=' style="color:#64748b"'; }
+    if((sh==='Libur'||libur)&&!(r.data&&r.data.inTime)){ shiftTampil='Libur'; jamHtml='\u2014'; jamStyle=' style="color:#64748b"'; }
+    else if(r.data&&!r.data.inTime&&(r.data.status==='izin'||r.data.status==='cuti')){ jamHtml=r.data.status==='izin'?'Izin':'Cuti'; jamStyle=' style="color:'+(r.data.status==='izin'?'#1d4ed8':'#0f766e')+'"'; }
+    else if(r.data&&!r.data.inTime&&r.data.status==='libur'&&!shObj.mulai){ shiftTampil='Libur'; jamHtml='\u2014'; jamStyle=' style="color:#64748b"'; }
+    else if((shObj.belum||!shObj.mulai)&&!(r.data&&r.data.inTime)){ jamHtml='Jadwal belum diatur'; jamStyle=' style="color:#64748b"'; }
     else if(!r.ada||!r.data){ jamHtml='Belum absen'; jamStyle=' style="color:#dc2626"'; }
     else{
       var a=r.data;
@@ -2023,16 +2027,24 @@ function terapkanCiState(){
     if(ciWrap) ciWrap.classList.add('dis');
   }
 }
+function labelBelumAbsenKar(){
+  var sh=(EMP&&TODAY)?shiftResmi(EMP,TODAY):null;
+  if(sh&&sh.nama==='Libur') return 'Libur';
+  if(sh&&(sh.belum||!sh.mulai)) return 'Jadwal belum diatur';
+  return 'Belum absen';
+}
 function muatStatusHariIni(){
   if(!db) return;
   db.collection('companies').doc(COMPANY.code).collection('attendance').doc(TODAY+'_'+UID).get().then(function(s){
-    if(!s.exists){ $('todayStatus').textContent='Belum absen'; CI_STATE='belum'; CI_DATA=null; terapkanCiState(); return; }
+    if(!s.exists){ $('todayStatus').textContent=labelBelumAbsenKar(); CI_STATE='belum'; CI_DATA=null; terapkanCiState(); return; }
     var a=s.data();
     if(a.inTime && !a.outTime){ $('todayStatus').textContent='Masuk '+a.inTime.toDate().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+(a.inLoc?' · '+a.inLoc:'')+' · Pulang —'; CI_STATE='masuk'; CI_DATA=a; terapkanCiState(); }
     else if(a.outTime){ var hitS=hitungKejadianStandarKar(EMP,Object.assign({},a,{date:a.date||TODAY})); var menitS=(hitS&&hitS.workMinutes!=null)?hitS.workMinutes:a.workMinutes; $('todayStatus').textContent='Selesai · '+menitS+' mnt'+((hitS&&!hitS.belum&&!hitS.khusus)?' · Lembur '+fmtJamKar(hitS.lemburJam)+' jam':'')+(a.inLoc?' · '+a.inLoc:''); CI_STATE='selesai'; CI_DATA=a; terapkanCiState(); }
+    else if(a.status==='izin'||a.status==='cuti'||a.status==='libur'){ $('todayStatus').textContent=a.status==='izin'?'Izin':(a.status==='cuti'?'Cuti':'Libur'); CI_STATE='belum'; CI_DATA=a; terapkanCiState(); }
+    else { $('todayStatus').textContent=labelBelumAbsenKar(); CI_STATE='belum'; CI_DATA=a; terapkanCiState(); }
   }, function(){
     // Dokumen absen hari ini belum ada -> rules menolak baca -> artinya belum absen.
-    $('todayStatus').textContent='Belum absen'; CI_STATE='belum'; CI_DATA=null; terapkanCiState();
+    $('todayStatus').textContent=labelBelumAbsenKar(); CI_STATE='belum'; CI_DATA=null; terapkanCiState();
   });
 }
 function terapkanShifts(){
