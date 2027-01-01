@@ -29,7 +29,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #pwaShortcutModal .done{width:100%;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:#2563eb;color:#fff;font-family:inherit}
 #pwaShortcutRow .pwa-sc-ic{display:inline-flex;vertical-align:-3px;margin-right:6px}
 </style>
-<!-- My Absensi PWA owner code78 — satu source apps/owner.html -->
+<!-- My Absensi PWA owner code79 — satu source apps/owner.html -->
 <title>My Absensi Owner — Miauw Project</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -769,6 +769,26 @@ body.dark .stat .l{color:#94a3b8!important}
 .manual-badge{display:inline-block;font-size:10px;font-weight:800;border-radius:99px;padding:3px 8px;background:#fef3c7;color:#92400e;white-space:nowrap}
 .manual-badge.ok{background:#dcfce7;color:#166534}.manual-badge.no{background:#fee2e2;color:#991b1b}.manual-badge.lock{background:#e2e8f0;color:#475569}
 body.dark .manual-batch{background:#451a03}
+.rm-note{font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px;line-height:1.5;margin-top:8px}
+.rm-ok{font-size:12px;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px;line-height:1.5;margin-top:8px}
+.rm-item{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-top:1px solid #eff6ff;font-size:12.5px;line-height:1.5}
+.rm-item:first-of-type{border-top:0}
+.rm-before{color:#b91c1c}.rm-after{color:#15803d;font-weight:700}
+.rm-counter{display:flex;justify-content:space-between;align-items:center;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:9px 11px;margin-top:10px;font-size:12.5px}
+.rm-counter b{color:#1e40af;font-size:14px}
+.rm-clear{border:0;background:none;color:#b91c1c;font-weight:700;font-size:12px;cursor:pointer;padding:4px}
+.rm-check{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:#1e40af}
+#rmCal .d.sel{background:#1e40af;color:#fff;outline:2px solid #1e40af;outline-offset:1px}
+#rmCal .d.sel .sh{background:rgba(255,255,255,.22);color:#fff}
+#rmCal .d.rm-locked{background:#f1f5f9;color:#b6c2d2;cursor:not-allowed;text-decoration:line-through}
+body.dark .rm-note{background:#451a03!important;border-color:#92400e!important;color:#fde68a!important}
+body.dark .rm-ok{background:#14532d!important;border-color:#166534!important;color:#dcfce7!important}
+body.dark .rm-item{border-top-color:#334155!important}
+body.dark .rm-before{color:#fca5a5!important}body.dark .rm-after{color:#86efac!important}
+body.dark .rm-counter{background:#1e3a5f!important;border-color:#334155!important;color:#e2e8f0!important}
+body.dark .rm-counter b{color:#93c5fd!important}
+body.dark #rmCal .d.sel{background:#1e40af!important;color:#fff!important}
+body.dark #rmCal .d.rm-locked{background:#0f172a!important;color:#475569!important}
 </style>
 </head><body>
 <header id="hdrWide"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0"><div style="font-size:13px;opacity:.9" id="hdrCompany">—</div><div class="app-title" style="font-size:24px;font-weight:800;margin-top:6px;line-height:1.2">My Absensi Owner</div><div style="font-size:12px;opacity:.85;margin-top:6px">Kode Perusahaan · <span id="hdrCompanyCode">—</span></div></div><div style="display:flex;flex-direction:row;align-items:center;gap:8px;flex:none"><img id="hdrLogo" onclick="tampilDetailPerusahaan()" title="Lihat detail perusahaan" style="display:none;width:64px;height:64px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid rgba(255,255,255,.7);flex:none;cursor:pointer"><div id="hdrLogoFallback" onclick="tampilDetailPerusahaan()" title="Lihat detail perusahaan" style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1"/><path d="M10 21v-4h4v4"/></svg></div></div></div></header>
@@ -849,7 +869,8 @@ body.dark .manual-batch{background:#451a03}
     <label>Alamat Domisili / Alamat KTP</label><textarea id="fAlamat" rows="2" placeholder="cth Jl. Merdeka No. 12, Bogor"></textarea>
     <label>Pendidikan Terakhir</label><select id="fPendidikan"><option value="">— Pilih —</option><option>SD</option><option>SMP</option><option>SMA/SMK</option><option>D1</option><option>D2</option><option>D3</option><option>D4</option><option>S1</option><option>S2</option><option>S3</option></select>
     <label>Tanggal Mulai Bekerja</label><input id="fTglMulai" type="date">
-    <label>Shift</label><select id="fShift"><option>Pagi</option><option>Siang</option><option>Malam</option></select>
+    <label>Shift</label><select id="fShift" onchange="cekShiftFormWarn()"><option>Pagi</option><option>Siang</option><option>Malam</option></select>
+    <div class="rm-note" id="fShiftWarn" style="display:none;margin:-2px 0 8px"><b>Shift belum diatur.</b> Karyawan tetap bisa absen hadir, tetapi telat dan lembur belum dihitung sampai owner mengatur jadwal.</div>
     <label>Lokasi / Outlet (in charge)</label><select id="fLokasi"></select>
     <label>Email (untuk login karyawan)</label><input id="fEmail" type="email" placeholder="budi@email.com">
     <label>Kata sandi sementara (kosongkan bila karyawan login pakai Google)</label><input id="fPass" type="password" placeholder="minimal 6 karakter, opsional">
@@ -899,6 +920,7 @@ body.dark .manual-batch{background:#451a03}
     <div class="row"><span>Mulai Bekerja</span><b id="kdTglMulai">—</b></div>
     <div class="row"><span>Jabatan</span><b id="kdJab">—</b></div>
     <div class="row"><span>Shift default</span><b id="kdShift">—</b></div>
+    <div class="rm-note" id="kdShiftWarn" style="display:none"></div>
     <div class="row"><span>Lokasi (in charge)</span><b id="kdLokasi">—</b></div>
     <div class="row"><span>Email</span><b id="kdEmail">—</b></div>
     <div class="row"><span>Gaji pokok</span><b id="kdPokok">—</b></div>
@@ -1012,6 +1034,9 @@ body.dark .manual-batch{background:#451a03}
     <div id="shiftCal"></div>
     <p class="mut" style="margin-top:8px">Ketuk tanggal untuk melihat siapa masuk hari itu dan mengubah jadwalnya. Semua tanggal bisa di-set dan diubah, termasuk tanggal lampau dan jadwal yang sudah ada. Huruf di tiap tanggal = hitungan per shift (P Pagi, S Siang, L Libur, I Izin, C Cuti). Lokasi outlet tiap karyawan tampil di daftar.</p>
     <div id="shiftDayDetail"></div>
+    <div style="height:10px"></div>
+    <button class="btn btn-blue" onclick="bukaRevisiMassal()"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>REVISI MASSAL JADWAL / JAM</button>
+    <p class="mut" style="margin-top:6px;text-align:center">Tap banyak tanggal sekaligus ke shift/Libur, atau koreksi jam banyak baris.</p>
   </div>
   <div class="card"><h2>Jadwal &amp; Shift</h2>
     <div id="shiftList"><p class="mut">Memuat…</p></div>
@@ -1142,6 +1167,10 @@ body.dark .manual-batch{background:#451a03}
     <div id="rkSum" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
     <div style="font-size:12px;color:#166534;background:#f0fdf4;border-radius:8px;padding:8px;margin-top:10px;line-height:1.5"><b>Fungsi rekap:</b> melihat riwayat kehadiran semua karyawan berdasarkan periode yang dipilih, lengkap dengan jadwal, jam masuk–pulang, keterangan telat/tepat waktu, lembur, dan koreksi. Gunakan pencarian nama untuk menemukan karyawan tertentu, lalu export rekap menjadi PDF sesuai periode dan filter yang sedang tampil.</div>
   </div>
+  <div class="card"><h2>Perlu Perbaiki Banyak Tanggal?</h2>
+    <p class="mut" style="margin-bottom:8px">Revisi jadwal banyak tanggal sekaligus (tap tanggal satu-satu, boleh loncat) atau koreksi jam baris pulang kosong/telat/jadwal belum diatur.</p>
+    <button class="btn btn-blue" onclick="bukaRevisiMassal()"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>BUKA REVISI MASSAL</button>
+  </div>
   <div class="card" id="rkList"><p class="mut">Memuat…</p></div>
   <button class="btn btn-blue" onclick="exportRekapPdf()">⬇ EXPORT REKAP (PDF)</button>
   <p class="mut" style="margin-top:6px;text-align:center">Hasil export mengikuti periode dan filter nama yang sedang tampil.</p>
@@ -1149,6 +1178,88 @@ body.dark .manual-batch{background:#451a03}
   <button class="btn btn-outline" onclick="show('dash')">← Kembali ke Dashboard</button>
   <div style="height:12px"></div>
   <div class="card" style="border:1px dashed #94a3b8"><p class="mut">Status telat &amp; lembur mengikuti jadwal yang diatur owner di menu Jadwal. Baris berketerangan koreksi menampilkan alasan + siapa yang mengoreksi. Ketuk baris untuk koreksi jam masuk/pulang.</p></div>
+</div>
+
+<!-- REVISI MASSAL (code 79) -->
+<div class="screen" id="s-revisimassal">
+  <div class="card"><h2><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>Revisi Massal</h2>
+    <p class="mut">Perbaiki jadwal atau jam absen banyak tanggal sekaligus untuk satu karyawan. Tanggal izin/cuti tidak ditimpa, periode slip yang sudah rilis terkunci, dan setiap tanggal tersimpan sendiri-sendiri dengan riwayat sebelum–sesudah.</p>
+    <div class="seg" id="rmTabSeg">
+      <button id="rmTabJadwalBtn" class="on" onclick="rmTab('jadwal')">Revisi Jadwal Massal</button>
+      <button id="rmTabJamBtn" onclick="rmTab('jam')">Koreksi Jam Massal</button>
+    </div>
+    <label>Karyawan (termasuk nonaktif)</label>
+    <select id="rmEmp" onchange="rmPilihKaryawan(this.value)"></select>
+    <p class="mut" id="rmEmpInfo">Memuat karyawan…</p>
+  </div>
+
+  <div id="rmPanelJadwal">
+    <div class="card"><h2>1 · Tap tanggal yang mau direvisi</h2>
+      <p class="mut">Bukan rentang waktu. Tap tanggal untuk menyalakan, tap lagi untuk mematikan. Boleh loncat-loncat dan lintas bulan — pilihan bulan lain tetap tersimpan. Maksimal 100 tanggal.</p>
+      <div style="display:flex;gap:8px;align-items:center;margin:8px 0">
+        <button class="btn btn-outline" style="width:auto;padding:8px 14px" onclick="rmGeserBulan(-1)" aria-label="Bulan sebelumnya">←</button>
+        <b id="rmBulanLbl" style="flex:1;text-align:center">—</b>
+        <button class="btn btn-outline" style="width:auto;padding:8px 14px" onclick="rmGeserBulan(1)" aria-label="Bulan berikutnya">→</button>
+      </div>
+      <div id="rmCal"><p class="mut">Memuat kalender…</p></div>
+      <div class="rm-counter"><span><b id="rmCounter">0 tanggal</b> terpilih</span><button class="rm-clear" onclick="rmBersihkanTanggal()">Bersihkan</button></div>
+      <p class="mut" style="margin-top:7px">Tanggal bergaris = periode slip sudah rilis, terkunci dan tidak bisa ditap. Tanggal izin/cuti tetap bisa dipilih untuk dilihat di pratinjau, tetapi akan dilewati dan tidak ditimpa.</p>
+    </div>
+    <div class="card"><h2>2 · Pilih shift yang ada / Libur</h2>
+      <div class="seg" id="rmShiftSeg"></div>
+      <label>Alasan revisi (wajib, masuk riwayat tiap tanggal)</label>
+      <textarea id="rmAlasanJadwal" rows="2" placeholder="cth Karyawan baru belum mulai kerja — bukan alpa" oninput="rmPreviewJadwal()"></textarea>
+      <h2 style="margin-top:12px">3 · Pratinjau tanggal terpilih</h2>
+      <div id="rmPreviewJadwal"><p class="mut">Belum ada tanggal ditap.</p></div>
+      <div style="height:10px"></div>
+      <button class="btn btn-blue" id="rmBtnJadwal" onclick="rmTerapkanJadwal()">TERAPKAN KE 0 TANGGAL</button>
+      <p class="mut" style="margin-top:6px;text-align:center">Konfirmasi 2 lapis sebelum tersimpan. Hasil sukses/gagal/dilewati tampil per tanggal.</p>
+    </div>
+  </div>
+
+  <div id="rmPanelJam" style="display:none">
+    <div class="card"><h2>1 · Pilih periode dan baris bermasalah</h2>
+      <label>Periode gaji</label>
+      <select id="rmJamPeriode" onchange="rmJamPeriodeUbah(this.value)"></select>
+      <div class="seg" id="rmJamFilterSeg">
+        <button data-f="pulang" class="on" onclick="rmJamFilter('pulang')">Pulang kosong</button>
+        <button data-f="telat" onclick="rmJamFilter('telat')">Telat</button>
+        <button data-f="belum" onclick="rmJamFilter('belum')">Jadwal belum diatur</button>
+        <button data-f="semua" onclick="rmJamFilter('semua')">Semua</button>
+      </div>
+      <div style="display:flex;gap:8px;margin:8px 0">
+        <button class="btn btn-outline" style="flex:1" onclick="rmJamPilihSemua(true)">Centang semua tampil</button>
+        <button class="btn btn-outline" style="flex:1" onclick="rmJamPilihSemua(false)">Lepas semua</button>
+      </div>
+      <div id="rmJamRows"><p class="mut">Memuat baris…</p></div>
+      <p class="mut" style="margin-top:7px">Baris izin/cuti dan periode slip sudah rilis terkunci. Maksimal 100 baris per koreksi.</p>
+    </div>
+    <div class="card"><h2>2 · Samakan untuk baris tercentang</h2>
+      <label>Shift</label>
+      <select id="rmJamShift" onchange="rmJamPreview()"></select>
+      <label>Jam masuk</label>
+      <div style="display:flex;gap:8px">
+        <select id="rmJamMasukMode" style="flex:1;min-width:0" onchange="rmJamPreview()"><option value="tetap">Tetap jam asli tiap baris</option><option value="samakan">Samakan jam masuk</option></select>
+        <input id="rmJamMasuk" type="time" style="flex:0 0 118px" oninput="rmJamPreview()">
+      </div>
+      <label>Jam pulang</label>
+      <div style="display:flex;gap:8px">
+        <select id="rmJamPulangMode" style="flex:1;min-width:0" onchange="rmJamPreview()"><option value="tetap">Tetap jam asli tiap baris</option><option value="samakan">Samakan jam pulang</option></select>
+        <input id="rmJamPulang" type="time" style="flex:0 0 118px" oninput="rmJamPreview()">
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:inherit"><input id="rmJamBulat" type="checkbox" class="rm-check" checked onchange="rmJamPreview()"> Bulatkan jam kerja tercatat ke standar shift</label>
+      <label>Alasan koreksi (wajib, masuk riwayat tiap baris)</label>
+      <textarea id="rmAlasanJam" rows="2" placeholder="cth Lupa absen pulang — dikonfirmasi owner" oninput="rmJamPreview()"></textarea>
+      <h2 style="margin-top:12px">3 · Pratinjau per baris</h2>
+      <div id="rmPreviewJam"><p class="mut">Belum ada baris tercentang.</p></div>
+      <div style="height:10px"></div>
+      <button class="btn btn-blue" id="rmBtnJam" onclick="rmTerapkanJam()">KOREKSI 0 BARIS</button>
+      <p class="mut" style="margin-top:6px;text-align:center">Konfirmasi 2 lapis sebelum tersimpan. Hasil sukses/gagal/dilewati tampil per baris.</p>
+    </div>
+  </div>
+
+  <div class="card" id="rmHasilCard" style="display:none"><h2>Hasil Revisi Massal</h2><div id="rmHasil"></div></div>
+  <button class="btn btn-outline" onclick="show('rekap')">← Kembali ke Rekap Absen</button>
 </div>
 
 <!-- SLIP -->
@@ -1427,7 +1538,7 @@ body.dark .manual-batch{background:#451a03}
 </nav>
 
 <script>
-var CFG=window.FIREBASE_CONFIG, APP_CODE=78, APP_VER='1.0.'+APP_CODE;
+var CFG=window.FIREBASE_CONFIG, APP_CODE=79, APP_VER='1.0.'+APP_CODE;
 var db=null, auth=null, COMPANY=null, CODE=null, UID=null, RULES=null, EMPS=[];
 /* ===== Item 7 (code 70): laporan error app ke Firestore (appErrors) — tulis saja, gagal tulis diam, tanpa loop ===== */
 var APP_NAME='owner';
@@ -1442,8 +1553,9 @@ var KAR_LAST=null, KAR_MORE=false;
 var SHIFTS=[];
 /* Standar jadwal: TIDAK ada default jam operasional buatan aplikasi.
    Acuan tunggal menu Jadwal owner: jadwal per tanggal > default karyawan
-   yang owner set (harus ada di daftar shift perusahaan) > satu-satunya
-   shift perusahaan (berlaku semua karyawan) > Jadwal belum diatur.
+   yang owner set (harus ada di daftar shift perusahaan) > Jadwal belum
+   diatur. Default kosong benar-benar kosong walau perusahaan hanya
+   punya satu shift (code 79/60).
    Nama shift lama yang tidak ada di daftar TIDAK dihidupkan jadi 08:00. */
 function daftarShiftValid(list){
   return (list||[]).filter(function(s){ return s&&s.nama&&/^\d{1,2}:\d{2}$/.test(s.mulai||'')&&/^\d{1,2}:\d{2}$/.test(s.selesai||''); })
@@ -1462,11 +1574,48 @@ function shiftResmi(emp,iso,list){
     return {nama:'Belum diatur',mulai:null,selesai:null,belum:true,sumber:'jadwal',namaDiminta:jd}; }
   var def=(emp&&emp.shift)||'';
   if(def){ var g=cariShift(def,l); if(g){ g.sumber='default'; return g; } }
-  if(l.length===1){ var satu={nama:l[0].nama,mulai:l[0].mulai,selesai:l[0].selesai,sumber:'tunggal'}; return satu; }
   return {nama:'Belum diatur',mulai:null,selesai:null,belum:true,sumber:'belum'};
 }
 function menitJamStandar(hhmm){ var p=String(hhmm||'').split(':'); if(p.length<2||isNaN(+p[0])||isNaN(+p[1])) return null; return (+p[0])*60+(+p[1]); }
 function durasiShiftStandar(sh){ var a=menitJamStandar(sh&&sh.mulai),b=menitJamStandar(sh&&sh.selesai); if(a==null||b==null) return null; var d=b-a; if(d<=0)d+=1440; return d; }
+/* ===== Alpa per tanggal (code 79) =====
+   Alpa BUKAN hariKerja-hadir-izin. Tiap tanggal dinilai sendiri dari
+   jadwal TERAKHIR: hadir / izin / cuti / jadwal Libur / Jadwal belum
+   diatur (tidak ada jadwal eksplisit dan shift default kosong, termasuk
+   nama shift yang definisinya sudah dihapus) = BUKAN alpa. Hanya tanggal
+   berjadwal shift kerja (jadwal eksplisit atau default valid) tanpa
+   hadir dan tanpa izin/cuti yang alpa. Minggu tetap bukan hari kerja
+   (sama hariKerjaPeriode). Hadir/izin di tanggal lain TIDAK menambal
+   alpa tanggal shift. Gaji pokok/makan tetap dari hari hadir. */
+function kelasTanggalOwner(emp,iso,att,shifts){
+  if(att&&att.inTime) return 'hadir';
+  var jd=(emp&&emp.jadwal&&emp.jadwal[iso])||'';
+  if((att&&(att.status==='izin'||att.status==='cuti'))||jd==='Izin'||jd==='Cuti') return 'izin';
+  var sh=shiftResmi(emp,iso,shifts);
+  if(sh.nama==='Libur'||(att&&att.status==='libur'&&!sh.mulai)) return 'libur';
+  if(sh.belum||!sh.mulai) return 'belum';
+  return 'alpa';
+}
+function hitungAlpaOwner(emp,docs,start,end,shifts){
+  var out={alpa:0,libur:0,belumDiatur:0};
+  if(!start||!end||end<start) return out;
+  var byDate={};
+  (docs||[]).forEach(function(a){
+    if(!a||!a.date) return;
+    var skor=function(x){ return (x&&x.inTime)?3:((x&&(x.status==='izin'||x.status==='cuti'))?2:1); };
+    if(!byDate[a.date]||skor(a)>skor(byDate[a.date])) byDate[a.date]=a;
+  });
+  var d=new Date(start+'T00:00:00'), e=new Date(end+'T00:00:00');
+  for(;d<=e;d.setDate(d.getDate()+1)){
+    if(d.getDay()===0) continue; // Minggu bukan hari kerja
+    var iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    var k=kelasTanggalOwner(emp,iso,byDate[iso],shifts);
+    if(k==='alpa') out.alpa++;
+    else if(k==='libur') out.libur++;
+    else if(k==='belum') out.belumDiatur++;
+  }
+  return out;
+}
 
 function $(id){return document.getElementById(id);}
 var toastTimer=null;
@@ -1477,7 +1626,7 @@ var POP_WA_URL='';
 function bukaPopWa(){ if(POP_WA_URL) window.open(POP_WA_URL,'_blank'); }
 var POP_ACT_FN=null;
 function klikPopAct(){ var f=POP_ACT_FN; POP_ACT_FN=null; hidePop(); if(f){ try{ f(); }catch(e){} } }
-function showPop(judul,pesan,tipe,waUrl,act){ var p=$('pop'); if(!p) return; tipe=tipe||'ok'; clearTimeout(popTimer); POP_WA_URL=waUrl||''; var _a=$('popAct'); if(_a){ if(act&&act.label){ _a.style.display=''; _a.textContent=act.label; POP_ACT_FN=(typeof act.fn==='function')?act.fn:null; } else { _a.style.display='none'; POP_ACT_FN=null; } } var _w=$('popWa'); if(_w) _w.style.display=POP_WA_URL?'':'none'; var ic=$('popIc'); if(ic){ if(tipe==='err'){ ic.className='pop-check pop-err'; ic.textContent='✕'; } else if(tipe==='info'){ ic.className='pop-check pop-info'; ic.textContent='i'; } else { ic.className='pop-check'; ic.textContent='✓'; } } var j=$('popJudul'); if(j) j.textContent=judul; var m=$('popPesan'); if(m) m.textContent=pesan; p.classList.remove('closing'); p.style.display=''; p.classList.remove('show'); void p.offsetWidth; p.classList.add('show'); }
+function showPop(judul,pesan,tipe,waUrl,act){ var p=$('pop'); if(!p) return; tipe=tipe||'ok'; clearTimeout(popTimer); POP_WA_URL=waUrl||''; var _a=$('popAct'); if(_a){ if(act&&act.label){ _a.style.display=''; _a.textContent=act.label; POP_ACT_FN=(typeof act.fn==='function')?act.fn:null; } else { _a.style.display='none'; POP_ACT_FN=null; } } var _w=$('popWa'); if(_w) _w.style.display=POP_WA_URL?'':'none'; var _ok=$('popOk'); if(_ok) _ok.textContent=(act&&act.okLabel)?act.okLabel:'OK'; var ic=$('popIc'); if(ic){ if(tipe==='err'){ ic.className='pop-check pop-err'; ic.textContent='✕'; } else if(tipe==='info'){ ic.className='pop-check pop-info'; ic.textContent='i'; } else { ic.className='pop-check'; ic.textContent='✓'; } } var j=$('popJudul'); if(j) j.textContent=judul; var m=$('popPesan'); if(m) m.textContent=pesan; p.classList.remove('closing'); p.style.display=''; p.classList.remove('show'); void p.offsetWidth; p.classList.add('show'); }
 function hidePop(){ var p=$('pop'); if(!p||!p.classList.contains('show')) return; p.classList.remove('show'); p.classList.add('closing'); popTimer=setTimeout(function(){ p.classList.remove('closing'); p.style.display='none'; },120); }
 /* ===== Koreksi Absensi (code 72): jam masuk+pulang, tanggal lewat, shift
    aktual (dadakan), bulatkan ke standar shift, lembur lewat jam selesai
@@ -1630,7 +1779,7 @@ function ambilAttendanceKaryawanOwner(emp){
 // Agregasi satu periode tutup buku dari jadwal terakhir (murni — dipakai
 // report/export; rumus sama hitungBulanan, lembur sejak jam pulang jadwal).
 function agregatPeriodeOwner(emps, atts, per){
-  var hk=hariKerjaPeriode(per.start,per.end), byEmp={};
+  var byEmp={};
   (atts||[]).forEach(function(a){ var k=a.empId; if(!byEmp[k])byEmp[k]=[]; byEmp[k].push(a); });
   var out={};
   (emps||[]).forEach(function(e){
@@ -1640,7 +1789,8 @@ function agregatPeriodeOwner(emps, atts, per){
       if(a.inTime){ hadir++; var r=hitungKejadianStandar(e,a,toleransiTelatOwner(),SHIFTS); if(r&&r.telat)telat++; lemburJam+=(r?r.lemburJam:0); if(a.manualAbsen)manualHari++; }
       else if(a.status==='izin'||a.status==='cuti'){ izin++; }
     });
-    out[e.id]={emp:e,hadir:hadir,telat:telat,izin:izin,alpa:Math.max(0,hk-hadir-izin),lemburJam:Math.round(lemburJam*10)/10,manualHari:manualHari};
+    var _al=hitungAlpaOwner(e,docs,per.start,per.end,SHIFTS);
+    out[e.id]={emp:e,hadir:hadir,telat:telat,izin:izin,alpa:_al.alpa,libur:_al.libur,belumDiatur:_al.belumDiatur,lemburJam:Math.round(lemburJam*10)/10,manualHari:manualHari};
   });
   return out;
 }
@@ -1717,6 +1867,8 @@ function korMuatTanggal(){
     if(lama&&lama.inTime){ var _rk=hitungKejadianStandar(e,lama,toleransiTelatOwner(),SHIFTS); statusLama=((_rk&&_rk.telat)?'TELAT — Masuk ':((_rk&&_rk.belum)?'HADIR (jadwal belum diatur) — Masuk ':'HADIR — Masuk '))+korJamDariTs(lama.inTime)+(lama.outTime?' · Pulang '+korJamDariTs(lama.outTime):''); }
     else if(lama&&lama.status==='izin') statusLama='IZIN';
     else if(lama&&lama.status==='cuti') statusLama='CUTI';
+    else if(KOR.shJadwal&&KOR.shJadwal.nama==='Libur') statusLama='LIBUR';
+    else if(KOR.shJadwal&&(KOR.shJadwal.belum||!KOR.shJadwal.mulai)) statusLama='JADWAL BELUM DIATUR — BELUM ABSEN';
     else if(lama&&lama.status==='alpa') statusLama='ALPA';
     var jd=KOR.shJadwal;
     $('korSub').innerHTML=escHtml(e.name)+' · '+escHtml(e.jabatan||'')+'<br>Jadwal: <b>'+escHtml(jd.nama)+(jd.mulai?' ('+escHtml(jd.mulai)+(jd.selesai?'–'+escHtml(jd.selesai):'')+')':'')+'</b> · '+fmtTglID(tgl)+'<br>Status saat ini: <b>'+statusLama+'</b>'+(lama&&lama.koreksiManual?' · sudah dikoreksi':'');
@@ -1850,6 +2002,631 @@ function simpanKoreksiLanjut(){
   }).finally(function(){ KOR_BUSY=false; });
 }
 
+/* ===== Revisi Massal Owner (code 79) =====
+   Dua tab satu layar: Revisi Jadwal Massal (tap tanggal individual,
+   bukan rentang) + Koreksi Jam Massal (centang baris bermasalah).
+   Eksekusi cermin koreksi satu-satu + approve manual batch: per
+   tanggal/baris satu transaksi atomik (employee + attendance terkait
+   + payrolls + monthly dibaca segar di transaksi; scheduleRequests
+   disetujui dibaca segar tepat sebelum transaksi karena Firestore JS
+   tidak mendukung query di dalam transaksi),
+   berurutan, verifikasi server, hasil sukses/gagal/dilewati per item.
+   Slip rilis dan izin/cuti ditolak/dilewati di dalam transaksi juga.
+   Monthly ditandai perlu proses ulang SELALU bila ada dan belum rilis
+   (termasuk tanggal tanpa attendance, mis. alpa -> Libur). */
+var RM={tab:'jadwal',emps:[],empId:'',bulan:{y:new Date().getFullYear(),m:new Date().getMonth()},
+  sel:{},shift:'',rilis:{},att:{},attId:{},req:{},reqErr:'',busy:false,hasil:[],
+  jamYm:'',jamFilter:'pulang',jamSel:{},dimuat:false};
+function rmEmp(){ for(var i=0;i<RM.emps.length;i++){ if(RM.emps[i].id===RM.empId) return RM.emps[i]; } return null; }
+function rmBatchId(jenis){ return 'rm-'+jenis+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8); }
+function rmSkip(msg){ var e=new Error(msg); e.rmSkip=true; return e; }
+function rmTerkunciRilis(iso){ return !!RM.rilis[ymDariTanggalPeriode(iso)]; }
+function rmIzinCutiDari(emp,iso,att,reqMark){
+  var jd=(emp&&emp.jadwal&&emp.jadwal[iso])||'';
+  if(att&&(att.status==='izin'||att.status==='cuti')) return att.status==='izin'?'Izin':'Cuti';
+  if(jd==='Izin'||jd==='Cuti') return jd;
+  if(reqMark&&(reqMark.jenis==='izin'||reqMark.jenis==='cuti')) return reqMark.jenis==='izin'?'Izin':'Cuti';
+  return '';
+}
+function rmLabelAbsen(emp,iso,att){
+  var ic=rmIzinCutiDari(emp,iso,att,RM.req[iso]);
+  if(ic) return ic;
+  if(att&&att.inTime) return 'Hadir '+korJamDariTs(att.inTime)+(att.outTime?'–'+korJamDariTs(att.outTime):' · pulang kosong');
+  var sh=shiftResmi(emp,iso);
+  if(sh.nama==='Libur'||(att&&att.status==='libur'&&!sh.mulai)) return 'Libur · tidak absen';
+  if(sh.belum||!sh.mulai) return iso<todayStr()?'Tidak absen · jadwal belum diatur':'Belum absen · jadwal belum diatur';
+  if(new Date(iso+'T00:00:00').getDay()===0) return 'Minggu · tidak absen';
+  if(iso<todayStr()) return 'Tidak absen · ALPA';
+  return 'Belum absen';
+}
+function bukaRevisiMassal(){ show('revisimassal'); }
+function rmTab(tab){
+  RM.tab=(tab==='jam')?'jam':'jadwal';
+  $('rmPanelJadwal').style.display=RM.tab==='jadwal'?'':'none';
+  $('rmPanelJam').style.display=RM.tab==='jam'?'':'none';
+  $('rmTabJadwalBtn').classList.toggle('on',RM.tab==='jadwal');
+  $('rmTabJamBtn').classList.toggle('on',RM.tab==='jam');
+  if(RM.tab==='jam'){ rmRenderJamRows(false); rmJamPreview(); } else { rmRenderKal(); rmPreviewJadwal(); }
+}
+function muatRevisiMassal(preserveJamSel){
+  if(RM.busy||!CODE||!db) return Promise.resolve(false);
+  var info=$('rmEmpInfo'); if(info) info.textContent='Memuat karyawan…';
+  return Promise.all([ambilSemuaKaryawanOwner(),ambilPayrollRilisOwner()]).then(function(res){
+    RM.emps=res[0].slice().sort(function(a,b){ return String(a.name||'').localeCompare(String(b.name||'')); });
+    RM.rilis=res[1]||{};
+    if(!rmEmp()){
+      var pertama=RM.emps.filter(function(e){ return e.active!==false; })[0]||RM.emps[0];
+      RM.empId=pertama?pertama.id:'';
+    }
+    if(!RM.jamYm) RM.jamYm=ymAktifGajiOwner();
+    RM.dimuat=true;
+    rmRenderKaryawan(); rmRenderShiftSeg(); rmRenderPeriodeJam(); rmRenderShiftJam();
+    return rmMuatDataKaryawan(!preserveJamSel);
+  }).catch(function(e){
+    if(info) info.textContent='Gagal memuat: '+(e.message||e);
+    return false;
+  });
+}
+function rmMuatDataKaryawan(autoCentangJam){
+  var emp=rmEmp();
+  if(!emp){ RM.att={}; RM.attId={}; RM.req={}; rmRenderSemua(autoCentangJam); return Promise.resolve(false); }
+  var info=$('rmEmpInfo'); if(info) info.textContent='Memuat data '+emp.name+'…';
+  var reqP=db.collection('companies').doc(CODE).collection('scheduleRequests').where('empDocId','==',emp.id).limit(500).get()
+    .then(function(qs){ var m={}; qs.forEach(function(d){ var r=d.data(); if(r.status==='disetujui'&&(r.jenis==='izin'||r.jenis==='cuti')&&r.tanggal) m[r.tanggal]={jenis:r.jenis,status:r.status}; }); return {map:m,err:''}; })
+    .catch(function(e){ return {map:{},err:(e.message||String(e))}; });
+  return Promise.all([ambilAttendanceKaryawanOwner(emp),reqP,ambilPayrollRilisOwner()]).then(function(res){
+    RM.att={}; RM.attId={};
+    res[0].forEach(function(it){
+      var a=it.data; if(!a||!a.date) return;
+      var lama=RM.att[a.date];
+      // Satu tanggal satu baris: utamakan dokumen ber-jam masuk, lalu id tanggal_uid.
+      if(!lama||(a.inTime&&!lama.inTime)){ RM.att[a.date]=a; RM.attId[a.date]=it.ref.id; }
+    });
+    RM.req=res[1].map; RM.reqErr=res[1].err; RM.rilis=res[2]||{};
+    rmRenderSemua(autoCentangJam);
+    return true;
+  }).catch(function(e){
+    if(info) info.textContent='Gagal memuat data karyawan: '+(e.message||e);
+    return false;
+  });
+}
+function rmRenderSemua(autoCentangJam){
+  rmRenderKaryawan(); rmRenderShiftSeg(); rmRenderPeriodeJam(); rmRenderShiftJam();
+  rmRenderKal(); rmPreviewJadwal(); rmRenderJamRows(!!autoCentangJam); rmJamPreview(); rmRenderHasil();
+}
+function rmRenderKaryawan(){
+  var sel=$('rmEmp'); if(!sel) return;
+  sel.innerHTML='';
+  RM.emps.forEach(function(e){
+    var o=document.createElement('option'); o.value=e.id;
+    o.textContent=(e.name||'(tanpa nama)')+(e.active===false?' (nonaktif)':'')+(cariShift(e.shift)?' · '+e.shift:' · Belum diatur');
+    sel.appendChild(o);
+  });
+  sel.value=RM.empId;
+  var emp=rmEmp(), info=$('rmEmpInfo');
+  if(info) info.innerHTML=emp
+    ? escHtml(emp.jabatan||'')+' · Shift default: <b>'+escHtml(cariShift(emp.shift)?emp.shift:'Belum diatur')+'</b>'+(emp.active===false?' · <b>Nonaktif</b> (tetap bisa direvisi periode belum rilis)':'')
+      +(RM.reqErr?'<br><span style="color:#b91c1c;font-weight:700">Data izin/cuti gagal dimuat ('+escHtml(RM.reqErr)+') — revisi diblokir sampai data itu terbaca, supaya izin/cuti tidak tertimpa.</span>':'')
+    : 'Belum ada karyawan.';
+}
+function rmPilihKaryawan(id){
+  if(RM.busy) return;
+  RM.empId=id; RM.sel={}; RM.jamSel={}; RM.hasil=[];
+  rmRenderKaryawan(); rmMuatDataKaryawan(true);
+}
+function rmRenderShiftSeg(){
+  var seg=$('rmShiftSeg'); if(!seg) return;
+  var valid=daftarShiftValid(SHIFTS);
+  if(RM.shift!=='Libur'&&!valid.some(function(s){ return s.nama===RM.shift; })) RM.shift='';
+  seg.innerHTML='';
+  valid.forEach(function(s){
+    var b=document.createElement('button'); b.textContent=s.nama+' '+s.mulai+'–'+s.selesai;
+    if(RM.shift===s.nama) b.classList.add('on');
+    b.onclick=function(){ rmPilihShift(s.nama); };
+    seg.appendChild(b);
+  });
+  var bl=document.createElement('button'); bl.textContent='Libur';
+  if(RM.shift==='Libur') bl.classList.add('on');
+  bl.onclick=function(){ rmPilihShift('Libur'); };
+  seg.appendChild(bl);
+  if(!valid.length){
+    var p=document.createElement('p'); p.className='mut';
+    p.textContent='Perusahaan belum punya definisi shift — hanya Libur yang bisa dipilih. Atur shift dulu di menu Shift bila perlu.';
+    seg.appendChild(p);
+  }
+}
+function rmPilihShift(nama){ RM.shift=nama; rmRenderShiftSeg(); rmPreviewJadwal(); }
+function rmGeserBulan(d){
+  RM.bulan.m+=d;
+  while(RM.bulan.m<0){ RM.bulan.m+=12; RM.bulan.y--; }
+  while(RM.bulan.m>11){ RM.bulan.m-=12; RM.bulan.y++; }
+  rmRenderKal();
+}
+function rmTapTanggal(iso){
+  if(RM.busy) return;
+  if(rmTerkunciRilis(iso)){ showToast('Periode slip tanggal itu sudah rilis — terkunci','err'); return; }
+  if(RM.sel[iso]) delete RM.sel[iso];
+  else{
+    if(Object.keys(RM.sel).length>=100){ showToast('Maksimal 100 tanggal per revisi','err'); return; }
+    RM.sel[iso]=true;
+  }
+  rmRenderKal(); rmPreviewJadwal();
+}
+function rmBersihkanTanggal(){ RM.sel={}; rmRenderKal(); rmPreviewJadwal(); }
+function rmRenderKal(){
+  var box=$('rmCal'); if(!box) return;
+  var emp=rmEmp(), y=RM.bulan.y, m=RM.bulan.m;
+  $('rmBulanLbl').textContent=namaBulan(m)+' '+y;
+  var start=(new Date(y,m,1).getDay()+6)%7, days=new Date(y,m+1,0).getDate();
+  var h='<div class="cal"><div class="hd">Sen</div><div class="hd">Sel</div><div class="hd">Rab</div><div class="hd">Kam</div><div class="hd">Jum</div><div class="hd">Sab</div><div class="hd">Min</div>';
+  for(var i=0;i<start;i++) h+='<div class="d off"><b></b></div>';
+  for(var d=1;d<=days;d++){
+    var iso=tglISO(y,m,d), locked=rmTerkunciRilis(iso);
+    var cls='d'+(RM.sel[iso]?' sel':'')+(locked?' rm-locked':'')+(iso===todayStr()?' today':'');
+    var ic=emp?rmIzinCutiDari(emp,iso,RM.att[iso],RM.req[iso]):'';
+    var lbl=ic||(emp?shiftResmi(emp,iso).nama:'');
+    h+='<div class="'+cls+'"'+(locked?' title="Slip periode ini sudah rilis — terkunci"':' onclick="rmTapTanggal(\''+iso+'\')"')+'><b>'+d+'</b><span class="sh">'+escHtml(lbl)+'</span></div>';
+  }
+  box.innerHTML=h+'</div>';
+  var n=Object.keys(RM.sel).length;
+  $('rmCounter').textContent=n+' tanggal';
+}
+function rmTanggalTerpilih(){ return Object.keys(RM.sel).sort(); }
+function rmPreviewJadwal(){
+  var box=$('rmPreviewJadwal'); if(!box) return;
+  var emp=rmEmp(), list=rmTanggalTerpilih();
+  var btn=$('rmBtnJadwal');
+  if(btn) btn.textContent=RM.busy?'MENYIMPAN KE SERVER…':('TERAPKAN KE '+list.length+' TANGGAL');
+  if(!emp){ box.innerHTML='<p class="mut">Pilih karyawan dulu.</p>'; return; }
+  if(!list.length){ box.innerHTML='<p class="mut">Belum ada tanggal ditap.</p>'; return; }
+  var target=RM.shift||'(belum pilih shift/Libur)';
+  var dilewati=0;
+  var h=list.map(function(iso){
+    var att=RM.att[iso], ic=rmIzinCutiDari(emp,iso,att,RM.req[iso]), locked=rmTerkunciRilis(iso);
+    var sh=shiftResmi(emp,iso);
+    var sebelum=sh.nama+(sh.mulai?' '+sh.mulai+'–'+sh.selesai:'')+' · '+rmLabelAbsen(emp,iso,att);
+    var sesudah, badge;
+    if(locked){ dilewati++; sesudah='Slip periode sudah rilis — tidak diubah'; badge='<span class="manual-badge lock">TERKUNCI</span>'; }
+    else if(ic){ dilewati++; sesudah=ic+' — dilewati, tidak ditimpa'; badge='<span class="manual-badge">DILEWATI</span>'; }
+    else{
+      sesudah=target+(RM.shift==='Libur'?' · bukan hari kerja terjadwal':(RM.shift?' · telat/lembur dihitung ulang dari shift ini':''));
+      badge='<span class="manual-badge ok">BERUBAH</span>';
+    }
+    return '<div class="rm-item"><div style="flex:1;min-width:0"><b>'+escHtml(fmtTglID(iso))+'</b><br><span class="rm-before">'+escHtml(sebelum)+'</span> → <span class="rm-after">'+escHtml(sesudah)+'</span></div>'+badge+'</div>';
+  }).join('');
+  var jalan=list.length-dilewati;
+  h+='<div class="rm-ok">'+jalan+' tanggal berubah jadi <b>'+escHtml(target)+'</b>'+(dilewati?' · '+dilewati+' dilewati (izin/cuti/terkunci)':'')
+    +' · jadwal resmi tanggal terpilih saja yang berubah · absensi terkait dihitung ulang · periode terkait ditandai <b>perlu proses ulang</b> bila sudah diproses. Tanggal yang tidak ditap tidak berubah.</div>';
+  box.innerHTML=h;
+}
+function rmValidasiDasar(alasan){
+  if(RM.busy){ showToast('Sedang menyimpan ke server, tunggu sebentar','info'); return false; }
+  if(!rmEmp()){ showPop('Belum Pilih Karyawan','Pilih karyawan dulu.','err'); return false; }
+  if(RM.reqErr){ showPop('Data Izin/Cuti Belum Terbaca','Revisi diblokir sampai data izin/cuti terbaca, supaya izin/cuti tidak tertimpa. Cek koneksi lalu buka lagi layar ini.','err'); return false; }
+  if(!alasan){ showPop('Alasan Wajib','Isi alasan revisi dulu — tanpa alasan tidak bisa disimpan.','err'); return false; }
+  if(navigator.onLine===false){ showPop('Belum Tersimpan','HP sedang offline. Revisi massal wajib online supaya tersinkron dan terverifikasi di server. Sambungkan internet lalu coba lagi.','err'); return false; }
+  return true;
+}
+function rmTerapkanJadwal(){
+  var alasan=($('rmAlasanJadwal').value||'').trim();
+  if(!rmValidasiDasar(alasan)) return;
+  var emp=rmEmp(), list=rmTanggalTerpilih();
+  if(!list.length){ showPop('Belum Ada Tanggal','Tap tanggal di kalender dulu.','err'); return; }
+  if(list.length>100){ showPop('Terlalu Banyak','Maksimal 100 tanggal per revisi.','err'); return; }
+  if(!RM.shift){ showPop('Belum Pilih Shift','Pilih shift yang ada atau Libur dulu.','err'); return; }
+  var dilewati=list.filter(function(iso){ return rmTerkunciRilis(iso)||rmIzinCutiDari(emp,iso,RM.att[iso],RM.req[iso]); }).length;
+  var jalan=list.length-dilewati;
+  if(!jalan){ showPop('Semua Dilewati','Semua tanggal terpilih izin/cuti atau periode slipnya sudah rilis — tidak ada yang diubah.','info'); return; }
+  showPop('Belum Tersimpan','Revisi BELUM tersimpan.\n'+emp.name+': '+jalan+' tanggal jadi '+RM.shift+(dilewati?' · '+dilewati+' dilewati (izin/cuti/terkunci)':'')+'.\nTanggal: '+list.map(function(iso){ return fmtTglID(iso); }).join(', ')+'\nAlasan: '+alasan+'\nPeriode terkait ditandai perlu proses ulang bila sudah diproses.',
+    'info',null,{label:'Revisi '+jalan+' Tanggal Sekarang',okLabel:'Batal',fn:function(){ rmEksekusiJadwal(list,alasan); }});
+}
+function rmReqMarkSegar(empId,iso){
+  return db.collection('companies').doc(CODE).collection('scheduleRequests')
+    .where('empDocId','==',empId).where('tanggal','==',iso).where('status','==','disetujui').get()
+    .then(function(qs){ var m=null; qs.forEach(function(d){ var r=d.data(); if(r.jenis==='izin'||r.jenis==='cuti') m={jenis:r.jenis}; }); return m; });
+}
+function rmTransaksiJadwalSatu(empId,iso,target,alasan,batchId){
+  var base=db.collection('companies').doc(CODE);
+  var empRef=base.collection('employees').doc(empId);
+  var ym=ymDariTanggalPeriode(iso);
+  var payRef=base.collection('payrolls').doc(ym);
+  var monRef=base.collection('monthly').doc(ym+'_'+empId);
+  var dirRef=base.collection('directory').doc(empId);
+  var oleh=(auth&&auth.currentUser&&auth.currentUser.email)||'owner';
+  var kerja=rmReqMarkSegar(empId,iso).then(function(reqMark){
+   return db.runTransaction(function(tx){
+    return Promise.all([tx.get(empRef),tx.get(payRef),tx.get(monRef)]).then(function(res){
+      var es=res[0],ps=res[1],ms=res[2];
+      if(ps.exists&&ps.data().released) throw rmSkip(fmtTglID(iso)+': slip periode '+labelPeriode(ym)+' sudah dirilis — dilewati');
+      if(ms.exists&&ms.data().released) throw rmSkip(fmtTglID(iso)+': slip karyawan periode '+labelPeriode(ym)+' sudah dirilis — dilewati');
+      if(!es.exists) throw new Error(fmtTglID(iso)+': data karyawan tidak ditemukan');
+      var emp=es.data(); emp.id=es.id;
+      var uid=emp.uid||emp.id;
+      var attRef1=base.collection('attendance').doc(RM.attId[iso]||(iso+'_'+uid));
+      var attRef2=(iso+'_'+emp.id)!==attRef1.id?base.collection('attendance').doc(iso+'_'+emp.id):null;
+      var gets=[tx.get(attRef1)]; if(attRef2) gets.push(tx.get(attRef2));
+      return Promise.all(gets).then(function(ares){
+        var att=null,attRef=null;
+        if(ares[0].exists){ att=ares[0].data(); attRef=attRef1; }
+        else if(attRef2&&ares[1]&&ares[1].exists){ att=ares[1].data(); attRef=attRef2; }
+        if(att&&att.empDocId&&att.empDocId!==emp.id&&att.empId!==uid) throw new Error(fmtTglID(iso)+': catatan absensi bukan milik karyawan ini');
+        var ic=rmIzinCutiDari(emp,iso,att,reqMark);
+        if(ic) throw rmSkip(fmtTglID(iso)+': '+ic+' — dilewati, tidak ditimpa');
+        var jadwalSebelum=(emp.jadwal&&emp.jadwal[iso])||'';
+        var shSebelum=shiftResmi(emp,iso);
+        var jadBaru=Object.assign({},emp.jadwal||{}); jadBaru[iso]=target;
+        var empBaru=Object.assign({},emp,{jadwal:jadBaru});
+        var shSesudah=shiftResmi(empBaru,iso);
+        var inLateSesudah=false,lemburSesudah=0,workSesudah=null;
+        if(att&&att.inTime){
+          var r=hitungKejadianStandar(empBaru,att,toleransiTelatOwner(),SHIFTS);
+          inLateSesudah=!!(r&&r.telat); lemburSesudah=r?(r.lemburJam||0):0;
+          workSesudah=att.outTime?(r&&r.workMinutes!=null?r.workMinutes:(att.workMinutes==null?null:att.workMinutes)):null;
+        }
+        var audit={at:new Date().toISOString(),oleh:oleh,tanggal:iso,alasan:'Revisi jadwal massal: '+alasan,
+          batchId:batchId,revisiMassal:true,jenis:'revisi-jadwal-massal',
+          shiftSebelum:shSebelum.nama,jadwalSebelum:jadwalSebelum,shiftSesudah:target,jadwalSesudah:target,
+          jamShiftSebelum:((shSebelum.mulai||'')+'-'+(shSebelum.selesai||'')),jamShiftSesudah:((shSesudah.mulai||'')+'-'+(shSesudah.selesai||'')),
+          inLateSebelum:!!(att&&att.inLate),inLateSesudah:inLateSesudah,
+          lemburSebelum:(att&&att.lemburJam!=null?att.lemburJam:null),lemburSesudah:(att&&att.inTime?lemburSesudah:null)};
+        tx.update(empRef,{jadwal:jadBaru,riwayatJadwal:((emp.riwayatJadwal||[]).concat([audit])).slice(-100)});
+        tx.set(dirRef,direktoriDoc(empBaru));
+        if(att){
+          var upd={inLate:inLateSesudah,lemburJam:lemburSesudah,shiftNama:shSesudah.nama,
+            shiftMulai:shSesudah.mulai||'',shiftSelesai:shSesudah.selesai||'',
+            jadwalSumber:shSesudah.sumber||'jadwal',jadwalBelumDiatur:!!shSesudah.belum,
+            riwayatJadwal:((att.riwayatJadwal||[]).concat([audit])).slice(-50)};
+          if(att.outTime&&workSesudah!=null) upd.workMinutes=workSesudah;
+          if(!att.inTime&&target==='Libur'&&att.status==='alpa') upd.status='libur';
+          if(!att.inTime&&target!=='Libur'&&att.status==='libur') upd.status='alpa';
+          tx.update(attRef,upd);
+        }
+        var adaMonthly=ms.exists&&!ms.data().released;
+        if(adaMonthly) tx.update(monRef,{perluProsesUlang:true,prosesUlangAlasan:'Revisi jadwal massal '+iso,prosesUlangAt:firebase.firestore.FieldValue.serverTimestamp()});
+        return {iso:iso,attId:att?attRef.id:'',adaMonthly:adaMonthly,ym:ym};
+      });
+    });
+   });
+  }).then(function(hasil){
+    // Verifikasi server sebelum dinyatakan berhasil.
+    var cek=[empRef.get({source:'server'})];
+    if(hasil.attId) cek.push(base.collection('attendance').doc(hasil.attId).get({source:'server'}));
+    if(hasil.adaMonthly) cek.push(monRef.get({source:'server'}));
+    return Promise.all(cek).then(function(vs){
+      var e=vs[0].exists?vs[0].data():null;
+      if(!e||!e.jadwal||e.jadwal[iso]!==target) throw new Error(fmtTglID(iso)+': jadwal belum tersinkron ke server, coba lagi');
+      if(hasil.attId){
+        var a=vs[1].exists?vs[1].data():null;
+        var adaAudit=a&&(a.riwayatJadwal||[]).some(function(x){ return x.batchId===batchId; });
+        if(!a||a.shiftNama!==target||!adaAudit) throw new Error(fmtTglID(iso)+': hitung ulang absensi belum tersinkron ke server, coba lagi');
+      }
+      if(hasil.adaMonthly){
+        var mv=vs[hasil.attId?2:1];
+        if(!mv.exists||!mv.data().perluProsesUlang) throw new Error(fmtTglID(iso)+': tanda perlu proses ulang belum tersinkron ke server, coba lagi');
+      }
+      return {ok:true,iso:iso,pesan:fmtTglID(iso)+' jadi '+target+(hasil.adaMonthly?' · periode ditandai perlu proses ulang':'')};
+    });
+  });
+  return manualTimeout(kerja,20000);
+}
+function rmEksekusiJadwal(list,alasan){
+  if(RM.busy) return;
+  var emp=rmEmp(); if(!emp) return;
+  RM.busy=true; RM.hasil=[]; rmPreviewJadwal(); rmRenderHasil();
+  var batchId=rmBatchId('jadwal'), hasil=[];
+  var chain=Promise.resolve();
+  list.forEach(function(iso){
+    chain=chain.then(function(){
+      return rmTransaksiJadwalSatu(emp.id,iso,RM.shift,alasan,batchId)
+        .then(function(r){ hasil.push({status:'sukses',iso:iso,pesan:r.pesan}); delete RM.sel[iso]; })
+        .catch(function(e){
+          if(e&&e.rmSkip){ hasil.push({status:'dilewati',iso:iso,pesan:e.message}); delete RM.sel[iso]; }
+          else hasil.push({status:'gagal',iso:iso,pesan:(e&&e.message)||String(e)});
+        })
+        .then(function(){ RM.hasil=hasil.slice(); rmRenderHasil(); });
+    });
+  });
+  chain.then(function(){
+    RM.hasil=hasil; RM.busy=false;
+    var ok=hasil.filter(function(x){ return x.status==='sukses'; }).length;
+    var gagal=hasil.filter(function(x){ return x.status==='gagal'; }).length;
+    var lewat=hasil.filter(function(x){ return x.status==='dilewati'; }).length;
+    showPop(gagal?'Sebagian Belum Tersimpan':'Revisi Jadwal Selesai',
+      ok+' tanggal tersimpan dan terverifikasi di server.'+(lewat?' '+lewat+' dilewati (izin/cuti/terkunci).':'')
+      +(gagal?' '+gagal+' BELUM tersimpan — tanggalnya tetap terpilih, perbaiki lalu terapkan lagi. Jangan proses gaji dulu.':' Proses ulang periode terkait sebelum export/bayar/rilis slip.'),
+      gagal?'err':'ok');
+    RK_CACHE={};
+    return muatRevisiMassal(true).then(function(){ RM.hasil=hasil; rmRenderHasil(); rmPreviewJadwal(); });
+  }).catch(function(e){
+    RM.busy=false; rmPreviewJadwal();
+    showPop('Revisi Belum Tuntas','Gagal memuat ulang sesudah revisi: '+(e.message||e),'err');
+  });
+}
+/* ---------- Koreksi Jam Massal ---------- */
+function rmRenderPeriodeJam(){
+  var sel=$('rmJamPeriode'); if(!sel) return;
+  if(!RM.jamYm) RM.jamYm=ymAktifGajiOwner();
+  var list=[],ym=ymBerikut(ymAktifGajiOwner());
+  for(var i=0;i<14;i++){ list.push(ym); ym=ymSebelumOwner(ym); }
+  if(list.indexOf(RM.jamYm)<0) list.push(RM.jamYm);
+  sel.innerHTML='';
+  list.forEach(function(y){
+    var o=document.createElement('option'); o.value=y;
+    o.textContent=labelPeriode(y)+' ('+periodeGaji(y).label+')'+(RM.rilis[y]?' — slip sudah rilis, terkunci':'');
+    sel.appendChild(o);
+  });
+  sel.value=RM.jamYm;
+}
+function rmRenderShiftJam(){
+  var sel=$('rmJamShift'); if(!sel) return;
+  var cur=sel.value;
+  sel.innerHTML='';
+  var o0=document.createElement('option'); o0.value=''; o0.textContent='Tetap shift jadwal resmi tiap baris'; sel.appendChild(o0);
+  daftarShiftValid(SHIFTS).forEach(function(s){
+    var o=document.createElement('option'); o.value=s.nama; o.textContent='Samakan: '+s.nama+' ('+s.mulai+'–'+s.selesai+')'; sel.appendChild(o);
+  });
+  sel.value=cur||'';
+}
+function rmJamPeriodeUbah(ym){ RM.jamYm=ym; RM.jamSel={}; rmRenderJamRows(true); rmJamPreview(); }
+function rmJamFilter(f){
+  RM.jamFilter=f; RM.jamSel={};
+  document.querySelectorAll('#rmJamFilterSeg button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-f')===f); });
+  rmRenderJamRows(true); rmJamPreview();
+}
+function rmBarisJam(){
+  var emp=rmEmp(); if(!emp||!RM.jamYm) return [];
+  var per=periodeGaji(RM.jamYm), rows=[];
+  Object.keys(RM.att).sort().forEach(function(iso){
+    if(iso<per.start||iso>per.end) return;
+    var att=RM.att[iso], ic=rmIzinCutiDari(emp,iso,att,RM.req[iso]);
+    var sh=shiftResmi(emp,iso);
+    var hit=att.inTime?hitungKejadianStandar(emp,att,toleransiTelatOwner(),SHIFTS):null;
+    var row={iso:iso,att:att,attId:RM.attId[iso]||'',ic:ic,sh:sh,hit:hit,
+      pulangKosong:!!(att.inTime&&!att.outTime),telat:!!(hit&&hit.telat),belum:!!sh.belum,
+      terkunci:rmTerkunciRilis(iso)||!!ic||iso>todayStr()};
+    var cocok=RM.jamFilter==='semua'
+      ||(RM.jamFilter==='pulang'&&row.pulangKosong)
+      ||(RM.jamFilter==='telat'&&row.telat)
+      ||(RM.jamFilter==='belum'&&row.belum&&!!att.inTime);
+    if(cocok) rows.push(row);
+  });
+  return rows;
+}
+function rmRenderJamRows(autoCentang){
+  var box=$('rmJamRows'); if(!box) return;
+  var emp=rmEmp();
+  if(!emp){ box.innerHTML='<p class="mut">Pilih karyawan dulu.</p>'; return; }
+  var rows=rmBarisJam();
+  if(autoCentang){
+    RM.jamSel={};
+    rows.forEach(function(r){ if(!r.terkunci&&Object.keys(RM.jamSel).length<100) RM.jamSel[r.iso]=true; });
+  }else{
+    Object.keys(RM.jamSel).forEach(function(iso){
+      if(!rows.some(function(r){ return r.iso===iso&&!r.terkunci; })) delete RM.jamSel[iso];
+    });
+  }
+  if(!rows.length){ box.innerHTML='<p class="mut">Tidak ada baris pada filter dan periode ini.</p>'; return; }
+  box.innerHTML=rows.map(function(r){
+    var badges='';
+    if(r.ic) badges+=' <span class="manual-badge">'+escHtml(r.ic.toUpperCase())+' · DILEWATI</span>';
+    else if(rmTerkunciRilis(r.iso)) badges+=' <span class="manual-badge lock">SLIP RILIS · TERKUNCI</span>';
+    else if(r.iso>todayStr()) badges+=' <span class="manual-badge lock">MASA DEPAN</span>';
+    if(r.pulangKosong) badges+=' <span class="manual-badge">PULANG KOSONG</span>';
+    if(r.telat) badges+=' <span class="manual-badge no">TELAT</span>';
+    if(r.belum&&r.att.inTime) badges+=' <span class="manual-badge">JADWAL BELUM DIATUR</span>';
+    var jam=r.att.inTime?(korJamDariTs(r.att.inTime)+'–'+(r.att.outTime?korJamDariTs(r.att.outTime):'pulang kosong')):escHtml(r.att.status||'tidak absen');
+    return '<div class="rm-item"><input type="checkbox" class="rm-check" '+(RM.jamSel[r.iso]?'checked':'')+(r.terkunci?' disabled':'')
+      +' onchange="rmJamCentang(\''+r.iso+'\',this.checked)"><div style="flex:1;min-width:0"><b>'+escHtml(fmtTglID(r.iso))+'</b>'+badges
+      +'<br><span class="mut">Jadwal '+escHtml(r.sh.nama)+(r.sh.mulai?' '+escHtml(r.sh.mulai)+'–'+escHtml(r.sh.selesai):'')+' · '+jam
+      +(r.hit&&r.att.outTime?' · lembur '+String(r.hit.lemburJam).replace('.',',')+' jam':'')+'</span></div></div>';
+  }).join('');
+}
+function rmJamCentang(iso,checked){
+  if(checked){
+    if(Object.keys(RM.jamSel).length>=100){ showToast('Maksimal 100 baris per koreksi','err'); rmRenderJamRows(false); return; }
+    RM.jamSel[iso]=true;
+  }else delete RM.jamSel[iso];
+  rmJamPreview();
+}
+function rmJamPilihSemua(ya){
+  RM.jamSel={};
+  if(ya) rmBarisJam().forEach(function(r){ if(!r.terkunci&&Object.keys(RM.jamSel).length<100) RM.jamSel[r.iso]=true; });
+  rmRenderJamRows(false); rmJamPreview();
+}
+function rmHitungBarisJam(row){
+  var emp=rmEmp();
+  var shiftNama=$('rmJamShift')?$('rmJamShift').value:'';
+  var sh=shiftNama?cariShift(shiftNama):row.sh;
+  if(!sh||!sh.mulai) return {error:row.sh.nama==='Libur'?'jadwal Libur — pilih shift samakan dulu':'jadwal belum diatur — pilih shift samakan dulu'};
+  var masukMode=$('rmJamMasukMode').value, pulangMode=$('rmJamPulangMode').value;
+  var jamMasuk=masukMode==='samakan'?$('rmJamMasuk').value:(row.att.jamMasukSebenarnya||korJamDariTs(row.att.inTime));
+  var jamPulang=pulangMode==='samakan'?$('rmJamPulang').value:(row.att.jamPulangSebenarnya||korJamDariTs(row.att.outTime));
+  if(!jamMasuk) return {error:'jam masuk kosong — samakan jam masuk dulu'};
+  var sudah=!!jamPulang;
+  var r=korHitung(sh,jamMasuk,jamPulang,sudah,$('rmJamBulat').checked,toleransiTelatOwner());
+  if(r.error) return {error:r.error};
+  return {sh:sh,jamMasuk:jamMasuk,jamPulang:sudah?jamPulang:'',sudah:sudah,hit:r};
+}
+function rmBarisJamTerpilih(){
+  var rows=rmBarisJam(), out=[];
+  rows.forEach(function(r){ if(RM.jamSel[r.iso]) out.push(r); });
+  return out;
+}
+function rmJamPreview(){
+  var box=$('rmPreviewJam'); if(!box) return;
+  var rows=rmBarisJamTerpilih();
+  var btn=$('rmBtnJam');
+  if(btn) btn.textContent=RM.busy?'MENYIMPAN KE SERVER…':('KOREKSI '+rows.length+' BARIS');
+  if(!rows.length){ box.innerHTML='<p class="mut">Belum ada baris tercentang.</p>'; return; }
+  var error=0;
+  var h=rows.map(function(row){
+    var c=rmHitungBarisJam(row);
+    var sebelum=row.sh.nama+' · '+(row.att.inTime?korJamDariTs(row.att.inTime)+'–'+(row.att.outTime?korJamDariTs(row.att.outTime):'pulang kosong'):(row.att.status||'tidak absen'));
+    if(c.error){
+      error++;
+      return '<div class="rm-item"><div style="flex:1;min-width:0"><b>'+escHtml(fmtTglID(row.iso))+'</b><br><span class="rm-before">'+escHtml(sebelum)+'</span> → <span style="color:#b91c1c;font-weight:700">'+escHtml(c.error)+'</span></div><span class="manual-badge no">PERIKSA</span></div>';
+    }
+    var sesudah=c.sh.nama+' '+c.sh.mulai+'–'+c.sh.selesai+' · masuk '+c.jamMasuk+(c.sudah?' · pulang '+c.jamPulang:' · belum pulang')
+      +' · '+(c.hit.telat?'TELAT +'+Math.max(0,c.hit.telatMenit)+' mnt':'tepat waktu')
+      +(c.sudah?' · tercatat '+korFmtJam(c.hit.tercatatMenit)+' · lembur '+korFmtJam(c.hit.lemburMenit):'');
+    return '<div class="rm-item"><div style="flex:1;min-width:0"><b>'+escHtml(fmtTglID(row.iso))+'</b><br><span class="rm-before">'+escHtml(sebelum)+'</span> → <span class="rm-after">'+escHtml(sesudah)+'</span></div><span class="manual-badge ok">BERUBAH</span></div>';
+  }).join('');
+  h+='<div class="'+(error?'rm-note':'rm-ok')+'">'+rows.length+' baris tercentang'+(error?' · <b>'+error+' baris belum bisa disimpan</b> — perbaiki pilihan shift/jam dulu':' · jadwal resmi tiap tanggal ikut shift koreksi · periode ditandai <b>perlu proses ulang</b> bila sudah diproses')+'.</div>';
+  box.innerHTML=h;
+}
+function rmTerapkanJam(){
+  var alasan=($('rmAlasanJam').value||'').trim();
+  if(!rmValidasiDasar(alasan)) return;
+  var rows=rmBarisJamTerpilih();
+  if(!rows.length){ showPop('Belum Ada Baris','Centang baris yang mau dikoreksi dulu.','err'); return; }
+  if(rows.length>100){ showPop('Terlalu Banyak','Maksimal 100 baris per koreksi.','err'); return; }
+  var snapshot=[],errorPertama='';
+  rows.forEach(function(row){
+    var c=rmHitungBarisJam(row);
+    if(c.error){ if(!errorPertama) errorPertama=fmtTglID(row.iso)+': '+c.error; return; }
+    snapshot.push({iso:row.iso,attId:row.attId,shiftNama:c.sh.nama,jamMasuk:c.jamMasuk,jamPulang:c.jamPulang,sudah:c.sudah,bulat:$('rmJamBulat').checked});
+  });
+  if(errorPertama){ showPop('Ada Baris Belum Valid',errorPertama+'. Belum ada yang disimpan.','err'); return; }
+  var emp=rmEmp();
+  showPop('Belum Tersimpan','Koreksi BELUM tersimpan.\n'+emp.name+': '+snapshot.length+' baris periode '+labelPeriode(RM.jamYm)+'.\nTanggal: '+snapshot.map(function(x){ return fmtTglID(x.iso); }).join(', ')+'\nAlasan: '+alasan+'\nJadwal resmi tiap tanggal ikut shift koreksi; periode ditandai perlu proses ulang bila sudah diproses.',
+    'info',null,{label:'Koreksi '+snapshot.length+' Baris Sekarang',okLabel:'Batal',fn:function(){ rmEksekusiJam(snapshot,alasan); }});
+}
+function rmTransaksiJamSatu(empId,item,alasan,batchId){
+  var iso=item.iso, base=db.collection('companies').doc(CODE);
+  var empRef=base.collection('employees').doc(empId);
+  var attRef=base.collection('attendance').doc(item.attId);
+  var ym=ymDariTanggalPeriode(iso);
+  var payRef=base.collection('payrolls').doc(ym);
+  var monRef=base.collection('monthly').doc(ym+'_'+empId);
+  var dirRef=base.collection('directory').doc(empId);
+  var oleh=(auth&&auth.currentUser&&auth.currentUser.email)||'owner';
+  var kerja=rmReqMarkSegar(empId,iso).then(function(reqMark){
+   return db.runTransaction(function(tx){
+    return Promise.all([tx.get(empRef),tx.get(attRef),tx.get(payRef),tx.get(monRef)]).then(function(res){
+      var es=res[0],as=res[1],ps=res[2],ms=res[3];
+      if(ps.exists&&ps.data().released) throw rmSkip(fmtTglID(iso)+': slip periode '+labelPeriode(ym)+' sudah dirilis — dilewati');
+      if(ms.exists&&ms.data().released) throw rmSkip(fmtTglID(iso)+': slip karyawan periode '+labelPeriode(ym)+' sudah dirilis — dilewati');
+      if(!es.exists) throw new Error(fmtTglID(iso)+': data karyawan tidak ditemukan');
+      if(!as.exists) throw new Error(fmtTglID(iso)+': catatan absensi tidak ditemukan');
+      var emp=es.data(); emp.id=es.id;
+      var lama=as.data(), uid=emp.uid||emp.id;
+      if(lama.empDocId&&lama.empDocId!==emp.id&&lama.empId!==uid) throw new Error(fmtTglID(iso)+': catatan absensi bukan milik karyawan ini');
+      var ic=rmIzinCutiDari(emp,iso,lama,reqMark);
+      if(ic) throw rmSkip(fmtTglID(iso)+': '+ic+' — dilewati, tidak ditimpa');
+      if(iso>todayStr()) throw rmSkip(fmtTglID(iso)+': tanggal masa depan — dilewati');
+      var shA=cariShift(item.shiftNama);
+      if(!shA) throw new Error(fmtTglID(iso)+': shift '+item.shiftNama+' tidak ada di daftar perusahaan');
+      var r=korHitung(shA,item.jamMasuk,item.jamPulang,item.sudah,item.bulat,toleransiTelatOwner());
+      if(r.error) throw new Error(fmtTglID(iso)+': '+r.error);
+      var jadwalSebelum=(emp.jadwal&&emp.jadwal[iso])||'';
+      var p=String(iso).split('-');
+      var tglDate=function(rel){ return new Date(+p[0],+p[1]-1,+p[2],0,rel,0); };
+      var audit={at:new Date().toISOString(),oleh:oleh,alasan:alasan,batchId:batchId,revisiMassal:true,jenis:'koreksi-jam-massal',
+        shiftJadwalNama:jadwalSebelum,shiftAktualNama:shA.nama,jadwalSebelum:jadwalSebelum,jadwalSesudah:shA.nama,
+        jamSebelum:{masuk:korJamDariTs(lama.inTime),pulang:korJamDariTs(lama.outTime)},
+        jamSesudah:{masuk:item.jamMasuk,pulang:item.sudah?item.jamPulang:''},
+        jamMasukSebenarnya:item.jamMasuk,jamPulangSebenarnya:item.sudah?item.jamPulang:'',
+        bulatStandar:!!item.bulat,penyesuaianMenit:r.penyesuaian,telat:r.telat,telatMenit:Math.max(0,r.telatMenit),
+        fisikMenit:r.fisikMenit,tercatatMenit:r.tercatatMenit,lemburMenit:r.lemburMenit,lemburJam:r.lemburJam,
+        sebelum:{status:lama.status||'',jamMasuk:korJamDariTs(lama.inTime),jamPulang:korJamDariTs(lama.outTime),
+          workMinutes:(lama.workMinutes==null?null:lama.workMinutes),lemburJam:(lama.lemburJam==null?null:lama.lemburJam),jadwal:jadwalSebelum}};
+      var riwJadwal=((lama.riwayatJadwal||[]).concat([{at:audit.at,oleh:oleh,tanggal:iso,alasan:'Koreksi jam massal: '+alasan,
+        batchId:batchId,revisiMassal:true,jenis:'koreksi-jam-massal',
+        shiftSebelum:jadwalSebelum,shiftSesudah:shA.nama,jamShiftSebelum:'',jamShiftSesudah:(shA.mulai+'-'+shA.selesai),
+        inLateSebelum:!!lama.inLate,inLateSesudah:r.telat,
+        lemburSebelum:(lama.lemburJam!=null?lama.lemburJam:null),lemburSesudah:(item.sudah?r.lemburJam:null)}])).slice(-50);
+      var data={empId:lama.empId||uid,empDocId:emp.id,date:iso,status:'hadir',
+        inTime:firebase.firestore.Timestamp.fromDate(tglDate(r.inDiakuiRel)),inLate:r.telat,
+        koreksiManual:true,dikoreksiOleh:oleh,dikoreksiAt:firebase.firestore.FieldValue.serverTimestamp(),
+        alasanKoreksi:alasan,jamMasukSebenarnya:item.jamMasuk,jamPulangSebenarnya:item.sudah?item.jamPulang:'',
+        shiftJadwalNama:shA.nama,shiftAktualNama:shA.nama,shiftNama:shA.nama,shiftMulai:shA.mulai,shiftSelesai:shA.selesai,
+        jadwalSumber:'koreksi',jadwalBelumDiatur:false,bulatStandar:!!item.bulat,penyesuaianMenit:r.penyesuaian,
+        riwayatKoreksi:((lama.riwayatKoreksi||[]).concat([audit])).slice(-50),riwayatJadwal:riwJadwal,
+        inTimeAsli:lama.inTimeAsli?lama.inTimeAsli:(lama.inTime||null),
+        outTimeAsli:lama.outTimeAsli?lama.outTimeAsli:(lama.outTime||null)};
+      if(item.sudah){
+        data.outTime=firebase.firestore.Timestamp.fromDate(tglDate(r.pulangRel));
+        data.workMinutes=r.tercatatMenit; data.lemburJam=r.lemburJam;
+      }else{
+        data.outTime=firebase.firestore.FieldValue.delete();
+        data.workMinutes=firebase.firestore.FieldValue.delete();
+        data.lemburJam=firebase.firestore.FieldValue.delete();
+      }
+      var jadBaru=Object.assign({},emp.jadwal||{}); jadBaru[iso]=shA.nama;
+      tx.set(attRef,data,{merge:true});
+      tx.update(empRef,{jadwal:jadBaru});
+      tx.set(dirRef,direktoriDoc(Object.assign({},emp,{jadwal:jadBaru})));
+      var adaMonthly=ms.exists&&!ms.data().released;
+      if(adaMonthly) tx.update(monRef,{perluProsesUlang:true,prosesUlangAlasan:'Koreksi jam massal '+iso,prosesUlangAt:firebase.firestore.FieldValue.serverTimestamp()});
+      return {iso:iso,adaMonthly:adaMonthly,shiftNama:shA.nama};
+    });
+   });
+  }).then(function(hasil){
+    var cek=[attRef.get({source:'server'}),empRef.get({source:'server'})];
+    if(hasil.adaMonthly) cek.push(monRef.get({source:'server'}));
+    return Promise.all(cek).then(function(vs){
+      var a=vs[0].exists?vs[0].data():null, e=vs[1].exists?vs[1].data():null;
+      var adaAudit=a&&(a.riwayatKoreksi||[]).some(function(x){ return x.batchId===batchId; });
+      if(!a||a.jamMasukSebenarnya!==item.jamMasuk||(a.jamPulangSebenarnya||'')!==(item.sudah?item.jamPulang:'')||!adaAudit)
+        throw new Error(fmtTglID(iso)+': koreksi belum tersinkron ke server, coba lagi');
+      if(!e||!e.jadwal||e.jadwal[iso]!==hasil.shiftNama)
+        throw new Error(fmtTglID(iso)+': jadwal resmi belum tersinkron ke server, coba lagi');
+      if(hasil.adaMonthly&&(!vs[2].exists||!vs[2].data().perluProsesUlang))
+        throw new Error(fmtTglID(iso)+': tanda perlu proses ulang belum tersinkron ke server, coba lagi');
+      return {ok:true,iso:iso,pesan:fmtTglID(iso)+' masuk '+item.jamMasuk+(item.sudah?' pulang '+item.jamPulang:' belum pulang')+' · '+hasil.shiftNama+(hasil.adaMonthly?' · periode ditandai perlu proses ulang':'')};
+    });
+  });
+  return manualTimeout(kerja,20000);
+}
+function rmEksekusiJam(snapshot,alasan){
+  if(RM.busy) return;
+  var emp=rmEmp(); if(!emp) return;
+  RM.busy=true; RM.hasil=[]; rmJamPreview(); rmRenderHasil();
+  var batchId=rmBatchId('jam'), hasil=[];
+  var chain=Promise.resolve();
+  snapshot.forEach(function(item){
+    chain=chain.then(function(){
+      return rmTransaksiJamSatu(emp.id,item,alasan,batchId)
+        .then(function(r){ hasil.push({status:'sukses',iso:item.iso,pesan:r.pesan}); delete RM.jamSel[item.iso]; })
+        .catch(function(e){
+          if(e&&e.rmSkip){ hasil.push({status:'dilewati',iso:item.iso,pesan:e.message}); delete RM.jamSel[item.iso]; }
+          else hasil.push({status:'gagal',iso:item.iso,pesan:(e&&e.message)||String(e)});
+        })
+        .then(function(){ RM.hasil=hasil.slice(); rmRenderHasil(); });
+    });
+  });
+  chain.then(function(){
+    RM.hasil=hasil; RM.busy=false;
+    var ok=hasil.filter(function(x){ return x.status==='sukses'; }).length;
+    var gagal=hasil.filter(function(x){ return x.status==='gagal'; }).length;
+    var lewat=hasil.filter(function(x){ return x.status==='dilewati'; }).length;
+    showPop(gagal?'Sebagian Belum Tersimpan':'Koreksi Jam Selesai',
+      ok+' baris tersimpan dan terverifikasi di server.'+(lewat?' '+lewat+' dilewati (izin/cuti/terkunci).':'')
+      +(gagal?' '+gagal+' BELUM tersimpan — barisnya tetap tercentang, perbaiki lalu koreksi lagi. Jangan proses gaji dulu.':' Proses ulang periode terkait sebelum export/bayar/rilis slip.'),
+      gagal?'err':'ok');
+    RK_CACHE={};
+    return muatRevisiMassal(true).then(function(){ RM.hasil=hasil; rmRenderHasil(); rmRenderJamRows(false); rmJamPreview(); });
+  }).catch(function(e){
+    RM.busy=false; rmJamPreview();
+    showPop('Koreksi Belum Tuntas','Gagal memuat ulang sesudah koreksi: '+(e.message||e),'err');
+  });
+}
+function rmRenderHasil(){
+  var card=$('rmHasilCard'),box=$('rmHasil'); if(!card||!box) return;
+  if(!RM.hasil.length&&!RM.busy){ card.style.display='none'; box.innerHTML=''; return; }
+  card.style.display='';
+  var ok=RM.hasil.filter(function(x){ return x.status==='sukses'; }).length;
+  var gagal=RM.hasil.filter(function(x){ return x.status==='gagal'; }).length;
+  var lewat=RM.hasil.filter(function(x){ return x.status==='dilewati'; }).length;
+  var h='<p class="mut">'+(RM.busy?'Menyimpan ke server… ':'')+ok+' sukses · '+gagal+' gagal · '+lewat+' dilewati</p>';
+  h+=RM.hasil.map(function(x){
+    var badge=x.status==='sukses'?'<span class="manual-badge ok">SUKSES</span>'
+      :x.status==='dilewati'?'<span class="manual-badge">DILEWATI</span>':'<span class="manual-badge no">GAGAL</span>';
+    return '<div class="rm-item"><div style="flex:1;min-width:0">'+escHtml(x.pesan)+'</div>'+badge+'</div>';
+  }).join('');
+  box.innerHTML=h;
+}
+
 function fmtRp(n){n=Math.round(n||0);return 'Rp '+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
 function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function ymStr(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
@@ -1869,7 +2646,7 @@ function show(id, pushHist){
     NAVHIST.push(CURSCREEN); if(NAVHIST.length>20) NAVHIST.shift();
   }
   CURSCREEN=id;
-  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on');}); var el=$('s-'+id); if(el) el.classList.add('on'); document.querySelectorAll('#mainNav a').forEach(function(a){a.classList.remove('on');}); var n=$('n-'+id); if(n) n.classList.add('on'); if(id==='dash') muatDash(); if(id==='kar') muatKar(); if(id==='lap') muatLap(); if(id==='slip') muatSlip(); if(id==='laptelat') muatLapTelat(); if(id==='rekap') muatRekap(); if(id==='permintaan') muatPermintaan(); if(id==='kasbon') muatKasbonOwner(); if(id==='shift') muatShift(); if(id==='pengaturan') muatPengaturan(); if(id==='pengaturan-lokasi') muatLokasi(); if(id==='pengaturan-profil') muatProfil(); if(id==='pengaturan-printer') muatPrinter(); if(id==='pengaturan-reset'){ var rb=$('resetBulanLbl'); if(rb) rb.textContent=labelPeriode(ymStr()); } if(id==='pengumuman') muatPengumuman(); if(id==='tentang') renderTentang(); if(id==='tampilan') nmRender();
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on');}); var el=$('s-'+id); if(el) el.classList.add('on'); document.querySelectorAll('#mainNav a').forEach(function(a){a.classList.remove('on');}); var n=$('n-'+id); if(n) n.classList.add('on'); if(id==='dash') muatDash(); if(id==='kar') muatKar(); if(id==='lap') muatLap(); if(id==='slip') muatSlip(); if(id==='laptelat') muatLapTelat(); if(id==='rekap') muatRekap(); if(id==='revisimassal') muatRevisiMassal(); if(id==='permintaan') muatPermintaan(); if(id==='kasbon') muatKasbonOwner(); if(id==='shift') muatShift(); if(id==='pengaturan') muatPengaturan(); if(id==='pengaturan-lokasi') muatLokasi(); if(id==='pengaturan-profil') muatProfil(); if(id==='pengaturan-printer') muatPrinter(); if(id==='pengaturan-reset'){ var rb=$('resetBulanLbl'); if(rb) rb.textContent=labelPeriode(ymStr()); } if(id==='pengumuman') muatPengumuman(); if(id==='tentang') renderTentang(); if(id==='tampilan') nmRender();
 }
 /* ===== NIGHT MODE ===== */
 var NM_KEY='absensi_night_mode';
@@ -2553,6 +3330,7 @@ function doLogin(){
 }
 function doLogout(){ RK_CACHE={}; RK_ROWS=[]; RK_PER=null; if(auth) auth.signOut(); $('mainNav').style.display='none'; NAVHIST=[]; COMPANY=null; CODE=null; var hc=$('hdrCompany'); if(hc) hc.textContent='—'; var hcc=$('hdrCompanyCode'); if(hcc) hcc.textContent='—'; var im=$('hdrLogo'); if(im){ im.style.display='none'; im.removeAttribute('src'); } var fb=$('hdrLogoFallback'); if(fb) fb.style.display='flex'; show('login'); }
 var CHANGELOG=[
+ {code:79, ver:'1.0.79', items:['Alpa kini dihitung per tanggal: tanggal jadwal Libur, jadwal belum diatur, izin, dan cuti tidak lagi dihitung alpa di laporan, proses gaji, export, dan slip. Hanya tanggal berjadwal shift kerja tanpa hadir yang alpa. Gaji pokok dan uang makan tetap dari hari hadir.','Revisi Massal baru: revisi jadwal banyak tanggal sekaligus dengan tap tanggal satu-satu (boleh loncat dan lintas bulan) ke shift yang ada atau Libur, plus koreksi jam massal untuk baris pulang kosong, telat, atau jadwal belum diatur.','Tanggal izin/cuti tidak ditimpa dan periode slip yang sudah rilis terkunci. Setiap tanggal tersimpan sendiri-sendiri dengan riwayat sebelum–sesudah, hasil sukses/gagal/dilewati per tanggal, dan tanda perlu proses ulang.','Karyawan baru tanpa shift benar-benar Belum diatur (tidak lagi ketarik satu-satunya shift perusahaan): tetap bisa absen hadir, telat dan lembur belum dihitung sampai owner mengatur jadwal, lalu hitung ulang otomatis.']},
  {code:78, ver:'1.0.78', items:['Laporan: pemilih periode gaji eksplisit (bulan dan tahun) — rincian gaji, proses/proses ulang, rilis, slip, dan export PDF mengikuti periode terpilih; slip yang sudah rilis mengunci tombol proses.',
 'Jadwal terakhir jadi satu acuan: ubah jam shift, shift default, tukar/ganti/libur, koreksi, dan approve manual langsung menghitung ulang telat dan lembur tanggal terkait yang slipnya belum rilis, dengan riwayat dan tanda perlu proses ulang.','Nama shift yang masih dipakai jadwal tidak bisa dihapus atau diganti namanya sebelum jadwal pemakainya dipindah.','Approve absen manual wajib online dan terverifikasi tersimpan di server sebelum dinyatakan berhasil; bila jadwal belum diatur, owner memilih shift di popup approve dan pilihan itu jadi jadwal resmi tanggal itu.','Report dan export menampilkan lembur hitung ulang dari jadwal terakhir; slip yang sudah rilis tetap terkunci dan tidak berubah.']},
  {code:77, ver:'1.0.77', items:['Absen Manual: karyawan yang lupa absen mengajukan jam masuk/pulang, owner cukup Setujui/Tolak per tanggal atau Setujui Semua.','Yang disetujui tercatat HADIR MANUAL, lembur otomatis dari jadwal owner, dan terakumulasi sampai tutup buku/rilis gaji.','Periode sebelumnya yang slipnya belum rilis bisa diproses/dirilis; slip yang sudah rilis terkunci. Backup kini ikut kasbon, restore konfirmasi 2 lapis.']},
@@ -3092,8 +3870,13 @@ function muatDash(){
       if(a && a.inTime){ var jam=a.inTime.toDate().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); ket='Masuk '+jam+(a.inDistM!=null?' · '+a.inDistM+' m':'')+(a.inLoc?' · '+escHtml(a.inLoc):''); if(_rd&&_rd.belum){ badge='<span class="badge b-hadir">HADIR · JADWAL BELUM DIATUR</span>'; hadir++; } else if(a.koreksiManual){ var dk=''; if(a.dikoreksiAt&&a.dikoreksiAt.toDate){ var dd=a.dikoreksiAt.toDate(); dk=' '+String(dd.getHours()).padStart(2,'0')+':'+String(dd.getMinutes()).padStart(2,'0'); } ket='Masuk '+jam+' · Dikoreksi owner'+dk; if(_rd&&_rd.telat){ badge='<span class="badge b-telat">TELAT · DIKOREKSI</span>'; telat++; hadir++; } else { badge='<span class="badge b-kor">HADIR · DIKOREKSI</span>'; hadir++; } } else if(_rd&&_rd.telat){ badge='<span class="badge b-telat">TELAT</span>'; telat++; hadir++; } else { badge='<span class="badge b-hadir">HADIR</span>'; hadir++; } }
       else if(a && a.status==='izin'){ badge='<span class="badge b-izin">IZIN</span>'; izin++; bisaKor=false; }
       else if(a && a.status==='cuti'){ badge='<span class="badge b-cuti">CUTI</span>'; izin++; bisaKor=false; }
-      else if(a && a.status==='alpa'){ badge='<span class="badge b-alpa">ALPA</span>'; alpa++; }
-      else { alpa++; }
+      else {
+        var _kelas=kelasTanggalOwner(e,t,a,SHIFTS);
+        if(_kelas==='libur'){ badge='<span class="badge b-blm">LIBUR</span>'; }
+        else if(_kelas==='belum'){ badge='<span class="badge b-pantau">JADWAL BELUM DIATUR</span>'; }
+        else if(a && a.status==='alpa'){ badge='<span class="badge b-alpa">ALPA</span>'; alpa++; }
+        else { alpa++; }
+      }
       html+='<div class="row"'+(bisaKor?' style="cursor:pointer" onclick="bukaKoreksi(\''+e.id+'\',\''+t+'\')"':'')+'><span><b>'+e.name+'</b> <span class="mut">· '+e.jabatan+' · '+escHtml(shiftResmi(e,t).nama)+'</span><br><span class="mut">'+ket+'</span></span>'+badge+'</div>';
     });
     $('stHadir').textContent=hadir; $('stTelat').textContent=telat; $('stIzin').textContent=izin; $('stAlpa').textContent=alpa;
@@ -3104,7 +3887,7 @@ function muatDash(){
 }
 function renderKarList(){
   var html='';
-  EMPS.forEach(function(e){ html+='<div class="row" style="cursor:pointer" onclick="pilihKaryawan(\''+e.id+'\')"><span><b>'+escHtml(e.name)+'</b> <span class="mut">· '+(e.nik?escHtml(e.nik)+' · ':'')+escHtml(e.jabatan)+' · '+escHtml(e.shift)+'</span> <span class="badge-loc">'+escHtml(e.lokasi||'Semua lokasi')+'</span><br><span class="mut">'+fmtRp(e.ratePokok||RULES.ratePokok)+'/jam · Makan '+fmtRp(e.rateMakan||RULES.tarifMakan)+'/hari · Lembur '+(e.lemburMode||'ikut')+'</span><br><button class="btn btn-red" style="width:auto;display:inline-block;padding:5px 10px;margin:4px 4px 0 0;font-size:12px" onclick="hapusKaryawan(\''+e.id+'\',\''+escHtml(e.name).replace(/'/g,"\\'")+'\')">Hapus</button><button class="btn btn-blue" style="width:auto;display:inline-block;padding:5px 10px;margin:4px 0 0;font-size:12px" onclick="resetPassKar(\''+escHtml(e.email||'').replace(/'/g,"\\'")+'\',\''+escHtml(e.name).replace(/'/g,"\\'")+'\')">Reset Password</button></span><span class="wa-col"><span class="badge '+(e.active?'b-hadir':'b-alpa')+'">'+(e.active?'AKTIF':'NONAKTIF')+'</span>'+waBtnKar(e)+'</span></div>'; });
+  EMPS.forEach(function(e){ html+='<div class="row" style="cursor:pointer" onclick="pilihKaryawan(\''+e.id+'\')"><span><b>'+escHtml(e.name)+'</b> <span class="mut">· '+(e.nik?escHtml(e.nik)+' · ':'')+escHtml(e.jabatan)+' · '+escHtml(cariShift(e.shift)?e.shift:'Belum diatur')+'</span>'+(cariShift(e.shift)?'':' <span class="manual-badge">JADWAL BELUM DIATUR</span>')+' <span class="badge-loc">'+escHtml(e.lokasi||'Semua lokasi')+'</span><br><span class="mut">'+fmtRp(e.ratePokok||RULES.ratePokok)+'/jam · Makan '+fmtRp(e.rateMakan||RULES.tarifMakan)+'/hari · Lembur '+(e.lemburMode||'ikut')+'</span><br><button class="btn btn-red" style="width:auto;display:inline-block;padding:5px 10px;margin:4px 4px 0 0;font-size:12px" onclick="hapusKaryawan(\''+e.id+'\',\''+escHtml(e.name).replace(/'/g,"\\'")+'\')">Hapus</button><button class="btn btn-blue" style="width:auto;display:inline-block;padding:5px 10px;margin:4px 0 0;font-size:12px" onclick="resetPassKar(\''+escHtml(e.email||'').replace(/'/g,"\\'")+'\',\''+escHtml(e.name).replace(/'/g,"\\'")+'\')">Reset Password</button></span><span class="wa-col"><span class="badge '+(e.active?'b-hadir':'b-alpa')+'">'+(e.active?'AKTIF':'NONAKTIF')+'</span>'+waBtnKar(e)+'</span></div>'; });
   $('karList').innerHTML=html||'<p class="mut">Belum ada karyawan.</p>';
   var old=$('btnKarMore'); if(old) old.remove();
   if(KAR_MORE){
@@ -3474,7 +4257,7 @@ function resetFormKaryawan(){
   $('fNikKtp').value=''; $('fTglLahir').value=''; $('fHp').value='';
   $('fAlamat').value=''; $('fPendidikan').value='';
   $('fTglMulai').value=todayStr();
-  $('fShift').selectedIndex=0;
+  $('fShift').selectedIndex=0; cekShiftFormWarn();
   var lok=$('fLokasi'); var adaLok=false;
   for(var i=0;i<lok.options.length;i++){ if(lok.options[i].value==='Semua lokasi'){ adaLok=true; break; } }
   lok.value=adaLok?'Semua lokasi':(lok.options[0]?lok.options[0].value:'');
@@ -3501,6 +4284,13 @@ function tambahKaryawan(){
       .catch(function(e){ $('karMsg').textContent='Gagal: '+e.message; });
   });
 }
+function cekShiftFormWarn(){ var w=$('fShiftWarn'),s=$('fShift'); if(w&&s) w.style.display=s.value?'none':''; }
+function popupKaryawanDitambah(emp,empId,nama,nik,pass){
+  var wa=waUndanganKar(emp.hp,nama,emp.email,pass);
+  if(emp.shift&&cariShift(emp.shift)){ showPop('Karyawan Ditambahkan','Karyawan ditambah'+(pass?' + akun login dibuat':' (login pakai Google dengan email ini)')+'. NIK: '+nik,'ok',wa); return; }
+  showPop('Shift Belum Diatur','Karyawan '+nama+' ditambah'+(pass?' + akun login dibuat':' (login pakai Google dengan email ini)')+'. NIK: '+nik+'\n\nShift belum diatur — karyawan tetap bisa absen hadir, tetapi telat dan lembur belum dihitung sampai owner mengatur jadwal.','info',wa,
+    {label:'Atur Jadwal Sekarang',okLabel:'Nanti',fn:function(){ pilihKaryawan(empId); }});
+}
 function doTambahKaryawan(nama,jab,email,pass,nik){
   if(cekGrace()) return;
   var tglMulai=$('fTglMulai').value||todayStr();
@@ -3520,9 +4310,9 @@ function doTambahKaryawan(nama,jab,email,pass,nik){
     var sec = firebase.apps.find(function(a){return a.name==='secondary';}) || firebase.initializeApp(CFG,'secondary');
     sec.auth().createUserWithEmailAndPassword(email,pass).then(function(cred){
       return finish(cred.user.uid);
-    }).then(function(){ resetFormKaryawan(); muatKarUlang(); showPop('Karyawan Ditambahkan','Karyawan ditambah + akun login dibuat. NIK: '+nik,'ok',waUndanganKar(emp.hp,nama,email,pass)); }).catch(function(e){ showPop('Gagal Tambah Karyawan','Gagal: '+e.message,'err'); });
+    }).then(function(){ resetFormKaryawan(); muatKarUlang(); popupKaryawanDitambah(emp,empRef.id,nama,nik,pass); }).catch(function(e){ showPop('Gagal Tambah Karyawan','Gagal: '+e.message,'err'); });
   } else {
-    finish(null).then(function(){ resetFormKaryawan(); muatKarUlang(); showPop('Karyawan Ditambahkan','Karyawan ditambah (login pakai Google dengan email ini). NIK: '+nik,'ok',waUndanganKar(emp.hp,nama,email,'')); }).catch(function(e){ showPop('Gagal Tambah Karyawan','Gagal: '+e.message,'err'); });
+    finish(null).then(function(){ resetFormKaryawan(); muatKarUlang(); popupKaryawanDitambah(emp,empRef.id,nama,nik,''); }).catch(function(e){ showPop('Gagal Tambah Karyawan','Gagal: '+e.message,'err'); });
   }
 }
 function hapusKaryawan(empId, nama){
@@ -3684,7 +4474,8 @@ var DET_EMP_UNSUB=null;
 function detachDetEmp(){ if(DET_EMP_UNSUB){ try{DET_EMP_UNSUB();}catch(e){} DET_EMP_UNSUB=null; } }
 function tampilDetailKar(e){
   $('kdNama').textContent=e.name; $('kdNik').textContent=e.nik||'—'; $('kdJab').textContent=e.jabatan;
-  $('kdShift').textContent=shiftResmi(e,todayStr()).nama; $('kdLokasi').textContent=e.lokasi||'Semua lokasi'; $('kdEmail').textContent=e.email||'—';
+  $('kdShift').textContent=cariShift(e.shift)?e.shift:'Belum diatur';
+  var _kw=$('kdShiftWarn'); if(_kw){ if(cariShift(e.shift)){ _kw.style.display='none'; _kw.textContent=''; } else { _kw.style.display=''; _kw.innerHTML='<b>Jadwal belum diatur.</b> Karyawan tetap bisa absen hadir, tetapi telat dan lembur belum dihitung sampai owner mengatur jadwal di bawah. Sesudah diatur, kehadiran yang sudah tercatat dihitung ulang otomatis.'; } } $('kdLokasi').textContent=e.lokasi||'Semua lokasi'; $('kdEmail').textContent=e.email||'—';
   $('kdNikKtp').textContent=e.nikKtp||'—'; $('kdTglLahir').textContent=fmtTglID(e.tglLahir); $('kdHp').innerHTML=waLink(e.hp); $('kdAlamat').textContent=e.alamat||'—'; $('kdPendidikan').textContent=e.pendidikan||'—'; $('kdTglMulai').textContent=fmtTglID(e.tglMulai);
   $('kdPokok').textContent=fmtRp(e.ratePokok||RULES.ratePokok)+'/jam';
   $('kdMakan').textContent=fmtRp(e.rateMakan||RULES.tarifMakan)+'/hari';
@@ -4568,7 +5359,7 @@ function muatLap(ymArg){
       var telatTampil=agg?agg.telat:(m.telat||0);
       var izinTampil=agg?agg.izin:(m.izin||0);
       var alpaTampil=agg?agg.alpa:(m.alpa||0);
-      var beda=!!agg&&(agg.lemburJam!==(m.lemburJam||0)||agg.hadir!==(m.hadir||0)||agg.telat!==(m.telat||0));
+      var beda=!!agg&&(agg.lemburJam!==(m.lemburJam||0)||agg.hadir!==(m.hadir||0)||agg.telat!==(m.telat||0)||agg.izin!==(m.izin||0)||agg.alpa!==(m.alpa||0));
       var perlu=!relLap&&(m.perluProsesUlang||beda);
       var g;
       if(relLap||!agg){ g=(m.pokok!=null)?{pokok:m.pokok,makan:m.makan,lembur:m.lembur,total:m.total}:hitungGaji(RULES, null, m.hadir||0, m.lemburJam||0); }
@@ -4603,14 +5394,13 @@ function muatLap(ymArg){
 }
 // Agregasi kehadiran per karyawan dari dokumen attendance dalam jendela
 // [start,end] — rumus SAMA seperti hitungBulanan: hadir = ada jam masuk,
-// telat = status telat tercatat, izin = status izin/cuti, lembur = jumlah jam
-// lembur tercatat. Alpa = hari kerja - hadir - izin; hari kerja dihitung
-// s.d. kemarin (hari ini belum selesai — belum bisa dibilang alpa).
+// izin = status izin/cuti, lembur hitung ulang jadwal terakhir. Alpa per
+// tanggal (hitungAlpaOwner: Libur/Belum diatur/izin/cuti bukan alpa),
+// dihitung s.d. kemarin (hari ini belum selesai — belum bisa dibilang alpa).
 // Fungsi murni — dipakai tes (pola agregatTelat).
 function agregatKehadiran(emps, atts, start, end){
   var kmrn=new Date(todayStr()+'T00:00:00'); kmrn.setDate(kmrn.getDate()-1);
   var eAlpa=end<todayStr()?end:(kmrn.getFullYear()+'-'+String(kmrn.getMonth()+1).padStart(2,'0')+'-'+String(kmrn.getDate()).padStart(2,'0'));
-  var hk=eAlpa>=start?hariKerjaPeriode(start, eAlpa):0;
   var byEmp={};
   atts.forEach(function(a){ var k=a.empId; if(!byEmp[k]) byEmp[k]=[]; byEmp[k].push(a); });
   return emps.map(function(e){
@@ -4621,7 +5411,8 @@ function agregatKehadiran(emps, atts, start, end){
       else if(a.status==='izin'||a.status==='cuti'){ izin++; }
     });
     lemburJam=Math.round(lemburJam*10)/10;
-    return {emp:e, hadir:hadir, telat:telat, izin:izin, alpa:Math.max(0, hk-hadir-izin), lemburJam:lemburJam};
+    var _al=hitungAlpaOwner(e,docs,start,eAlpa,SHIFTS);
+    return {emp:e, hadir:hadir, telat:telat, izin:izin, alpa:_al.alpa, libur:_al.libur, belumDiatur:_al.belumDiatur, lemburJam:lemburJam};
   });
 }
 // Laporan jendela 7/30 hari (code 71): agregasi LANGSUNG dari dokumen attendance
@@ -4804,7 +5595,7 @@ function exportLapPdf(){
     var perLbl='', perluNama=[];
     ms.forEach(function(d){ var m=d.data(); if(m.periodLabel) perLbl=m.periodLabel;
       var agg=(!relExp&&m.empId&&aggExp[m.empId])?aggExp[m.empId]:null;
-      var beda=!!agg&&(agg.lemburJam!==(m.lemburJam||0)||agg.hadir!==(m.hadir||0)||agg.telat!==(m.telat||0));
+      var beda=!!agg&&(agg.lemburJam!==(m.lemburJam||0)||agg.hadir!==(m.hadir||0)||agg.telat!==(m.telat||0)||agg.izin!==(m.izin||0)||agg.alpa!==(m.alpa||0));
       if(!relExp&&(m.perluProsesUlang||beda)) perluNama.push(m.name||d.id);
     });
     var tot={hadir:0,telat:0,izin:0,alpa:0,lemburJam:0,pokok:0,makan:0,lembur:0,total:0};
@@ -4857,11 +5648,17 @@ function rilisSlip(){
   var ym=lapYm();
   if(!periodeEligibleOwner(ym)){ showPop('Periode Terkunci','Hanya periode berjalan/sebelumnya yang belum rilis yang bisa dirilis.','err'); return Promise.resolve(false); }
   var base=db.collection('companies').doc(CODE);
-  return Promise.all([base.collection('payrolls').doc(ym).get(),base.collection('monthly').where('period','==',ym).get(),manualPendingPeriode(ym)]).then(function(res){
+  var perRilis=periodeGaji(ym);
+  return Promise.all([base.collection('payrolls').doc(ym).get(),base.collection('monthly').where('period','==',ym).get(),manualPendingPeriode(ym),ambilSemuaKaryawanOwner(),base.collection('attendance').where('date','>=',perRilis.start).where('date','<=',perRilis.end).get()]).then(function(res){
     if(res[0].exists&&res[0].data().released)throw new Error('Slip periode '+labelPeriode(ym)+' sudah dirilis.');
     if(res[2].length)throw new Error(res[2].length+' absen manual periode ini masih menunggu. Putuskan dulu di menu Permintaan.');
     if(!res[1].size)throw new Error('Proses periode ini dulu sebelum rilis slip.');
-    var perlu=[]; res[1].forEach(function(d){if(d.data().perluProsesUlang)perlu.push(d.data().name||d.id);});
+    var attsRilis=[]; res[4].forEach(function(d){ attsRilis.push(d.data()); });
+    var aggRilis=agregatPeriodeOwner(res[3],attsRilis,perRilis);
+    var perlu=[]; res[1].forEach(function(d){ var m=d.data();
+      var agg=(m.empId&&aggRilis[m.empId])?aggRilis[m.empId]:null;
+      var beda=!!agg&&(agg.hadir!==(m.hadir||0)||agg.telat!==(m.telat||0)||agg.izin!==(m.izin||0)||agg.alpa!==(m.alpa||0)||agg.lemburJam!==(m.lemburJam||0));
+      if(m.perluProsesUlang||beda)perlu.push(m.name||d.id); });
     if(perlu.length)throw new Error('Perlu proses ulang dulu: '+perlu.join(', '));
     var b=db.batch();
     b.set(base.collection('payrolls').doc(ym),{period:ym,released:true,releasedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
@@ -5343,8 +6140,9 @@ function tanyaProses2(){
 function jalankanProses(){ var ym=PROSES_YM||lapYm(); batalProses(); PROSES_YM=''; hitungBulanan(ym); }
 function batalProses(){ var box=$('prosesBox'); if(box){ box.style.display='none'; box.innerHTML=''; } }
 // Agregasi bulanan (Fase 1): hitung dari absen sebulan -> tulis monthly/{ym_empId}.
-// hadir = dokumen dgn inTime (termasuk telat); alpa = hariKerja - hadir - izin;
-// hariKerja = hari sebulan minus Minggu. Gaji via hitungGaji (override per karyawan).
+// hadir = dokumen dgn inTime (termasuk telat); alpa per tanggal
+// (hitungAlpaOwner: Libur/Belum diatur/izin/cuti bukan alpa, Minggu bukan
+// hari kerja). Gaji via hitungGaji dari hari hadir (override per karyawan).
 function periodeGaji(ym){
   var y=+ym.slice(0,4), m=+ym.slice(5,7);
   var tutup=(RULES&&RULES.tglTutup!=null)?(+RULES.tglTutup||30):30;
@@ -5370,7 +6168,6 @@ function hitungBulanan(ymArg){
   var ym=ymArg||lapYm();
   if(!periodeEligibleOwner(ym)){ showPop('Periode Terkunci','Hanya periode berjalan/sebelumnya yang belum rilis yang bisa diproses.','err'); return Promise.resolve(false); }
   var per=periodeGaji(ym);
-  var hariKerja=hariKerjaPeriode(per.start, per.end);
   var released=false;
   var empsP;
   if(EMPS.length){ empsP=Promise.resolve(EMPS.slice()); }
@@ -5412,7 +6209,8 @@ function hitungBulanan(ymArg){
           else if(a.status==='cuti'){ izin++; } // Cuti dihitung seperti Izin (bukan alpa).
         });
         lemburJam=Math.round(lemburJam*10)/10;
-        var alpa=Math.max(0, hariKerja-hadir-izin);
+        var _al=hitungAlpaOwner(e,docs,per.start,per.end,SHIFTS);
+        var alpa=_al.alpa;
         var g=hitungGaji(RULES, e, hadir, lemburJam);
         // Kasbon: total = gaji hitung - kasbon yang dipotong periode ini
         // (dibatasi >= 0). Slip menampilkan Potongan (Kasbon) = sub - total.
@@ -5436,7 +6234,7 @@ function hitungBulanan(ymArg){
           else upd.potongPeriod=ymBerikut(ym);
           b.update(db.collection('companies').doc(CODE).collection('kasbonRequests').doc(it.kasbon._id), upd);
         });
-        b.set(db.collection('companies').doc(CODE).collection('monthly').doc(ym+'_'+e.id), {period:ym, periodStart:per.start, periodEnd:per.end, periodLabel:per.label, empId:e.id, uid:e.uid||'', email:e.email||'', name:e.name, jabatan:e.jabatan, hadir:hadir, telat:telat, izin:izin, alpa:alpa, lemburJam:lemburJam, manualHari:manualHari, manualLemburJam:Math.round(manualLemburJam*10)/10, perluProsesUlang:false, prosesUlangAlasan:'', pokok:g.pokok, makan:g.makan, lembur:g.lembur, kasbon:kasbonEff, total:g.total-kasbonEff, released:released, processedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        b.set(db.collection('companies').doc(CODE).collection('monthly').doc(ym+'_'+e.id), {period:ym, periodStart:per.start, periodEnd:per.end, periodLabel:per.label, empId:e.id, uid:e.uid||'', email:e.email||'', name:e.name, jabatan:e.jabatan, hadir:hadir, telat:telat, izin:izin, alpa:alpa, libur:_al.libur, belumDiatur:_al.belumDiatur, lemburJam:lemburJam, manualHari:manualHari, manualLemburJam:Math.round(manualLemburJam*10)/10, perluProsesUlang:false, prosesUlangAlasan:'', pokok:g.pokok, makan:g.makan, lembur:g.lembur, kasbon:kasbonEff, total:g.total-kasbonEff, released:released, processedAt:firebase.firestore.FieldValue.serverTimestamp()});
         n++;
       });
       return b.commit().then(function(){ return n; });
@@ -5846,7 +6644,7 @@ function simpanProfil(){
 }
 </script>
 <div id="toast" class="toast toast-info" style="display:none" onclick="hideToast()"><span class="t-ic" id="toastIc"></span><span id="toastMsg"></span></div>
-<div id="pop" class="pop" onclick="if(event.target===this)hidePop()"><div class="pop-card"><div class="pop-check" id="popIc">✓</div><h2 id="popJudul"></h2><p id="popPesan"></p><button class="pop-wa" id="popWa" style="display:none" onclick="bukaPopWa()">📱 Kirim Undangan via WA</button><button class="pop-ok" id="popAct" style="display:none;background:#0f766e;margin-bottom:8px" onclick="klikPopAct()">Perpanjang</button><button class="pop-ok" onclick="hidePop()">OK</button></div></div>
+<div id="pop" class="pop" onclick="if(event.target===this)hidePop()"><div class="pop-card"><div class="pop-check" id="popIc">✓</div><h2 id="popJudul"></h2><p id="popPesan"></p><button class="pop-wa" id="popWa" style="display:none" onclick="bukaPopWa()">📱 Kirim Undangan via WA</button><button class="pop-ok" id="popAct" style="display:none;background:#0f766e;margin-bottom:8px" onclick="klikPopAct()">Perpanjang</button><button class="pop-ok" id="popOk" onclick="hidePop()">OK</button></div></div>
 
 
 <!-- Perpanjang lisensi (code 66): form + invoice -->
