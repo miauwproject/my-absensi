@@ -29,7 +29,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #pwaShortcutModal .done{width:100%;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:#2563eb;color:#fff;font-family:inherit}
 #pwaShortcutRow .pwa-sc-ic{display:inline-flex;vertical-align:-3px;margin-right:6px}
 </style>
-<!-- My Absensi PWA karyawan code62 — satu source apps/karyawan.html -->
+<!-- My Absensi PWA karyawan code63 — satu source apps/karyawan.html -->
 <title>My Absensi — Miauw Project</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1138,8 +1138,9 @@ body.dark .manual-entry{background:#451a03}body.dark .manual-row{background:#1e2
 <script>
 /* ===== Core (ringkas, inline agar 1 file) ===== */
 var CFG = window.FIREBASE_CONFIG;
-var APP_CODE=62, APP_VER='1.0.'+APP_CODE;
+var APP_CODE=63, APP_VER='1.0.'+APP_CODE;
 var CHANGELOG=[
+ {code:63, ver:'1.0.63', items:['Pembaruan sinkron Owner82: daftar kasbon owner kini memin kasbon belum diserahkan paling atas, jadi tombol konfirmasi Sudah Diterima muncul sesudah owner menandai sudah dibayar.']},
  {code:62, ver:'1.0.62', items:['Slip gaji bisa direvisi owner bila ada koreksi (mis. kasbon belum terpotong). Selama revisi, slip lama tetap tampil dengan banner Sedang direvisi owner.','Begitu slip revisi dirilis, slip lama otomatis hilang dan kamu hanya melihat slip terbaru berlabel Slip Revisi beserta alasannya. Tidak ada riwayat slip lama yang membingungkan.','Potongan penyesuaian revisi (kelebihan bayar periode sebelumnya yang dipotong periode ini) tampil sebagai baris tersendiri di slip.']},
  {code:61, ver:'1.0.61', items:['Pengingat di layar utama bila kasbon sudah dibayar owner tapi belum kamu konfirmasi terima. Ketuk pengingat untuk membuka menu Kasbon dan menekan Sudah Diterima.','Detail cara bayar kasbon (tunai/transfer dan bukti/referensi dari owner) tampil di Kasbon Saya.','Slip gaji memberi label khusus bila potongan kasbon diterapkan owner sebelum konfirmasi terima, sesuai keputusan owner yang tercatat.']},
  {code:60, ver:'1.0.60', items:['Tanggal Libur, jadwal belum diatur, izin, dan cuti tidak dihitung alpa. Riwayat dan status hari ini menampilkan Libur / Jadwal belum diatur / Izin / Cuti apa adanya, bukan Belum absen.','Jadwal yang belum diatur owner benar-benar kosong, walau perusahaan hanya punya satu shift. Karyawan tetap bisa absen hadir; telat dan lembur belum dihitung sampai owner mengatur jadwal, lalu dihitung ulang otomatis.']},
