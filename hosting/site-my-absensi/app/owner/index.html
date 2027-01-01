@@ -29,7 +29,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #pwaShortcutModal .done{width:100%;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:#2563eb;color:#fff;font-family:inherit}
 #pwaShortcutRow .pwa-sc-ic{display:inline-flex;vertical-align:-3px;margin-right:6px}
 </style>
-<!-- My Absensi PWA owner code81 — satu source apps/owner.html -->
+<!-- My Absensi PWA owner code82 — satu source apps/owner.html -->
 <title>My Absensi Owner — Miauw Project</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -901,12 +901,13 @@ body.dark #rmCal .d.rm-locked{background:#0f172a!important;color:#475569!importa
 <!-- KASBON -->
 <div class="screen" id="s-kasbon">
   <div class="card"><h2><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg> Kasbon — Persetujuan <span class="badge b-telat" id="kbBadge" style="display:none"></span> <span class="badge" id="kbBadgeKonfirmasi" style="background:#fef3c7;color:#92400e;display:none"></span></h2>
+    <p class="mut" id="kbCompanyLbl" style="font-weight:700;color:#0f766e">—</p>
     <p class="mut">Pengajuan kasbon dari karyawan. Owner menandai uang sudah dibayar (tunai/transfer + bukti), karyawan konfirmasi terima. Bila karyawan belum konfirmasi saat gaji diproses, owner memilih potong sebagai kasbon belum terkonfirmasi atau tunda ke periode berikut sebelum slip dirilis.</p>
   </div>
   <div class="card"><h2>Menunggu Persetujuan</h2><div id="kbList"><p class="mut">Memuat…</p></div></div>
   <div class="card"><h2>Menunggu Konfirmasi Karyawan</h2><div id="kbKonfirmasiList"><p class="mut">—</p></div></div>
   <div class="card"><h2>Pembayaran Sebagian — Menunggu</h2><div id="kbPayList"><p class="mut">—</p></div></div>
-  <div class="card"><h2>Sudah Diproses</h2><div id="kbDoneList"><p class="mut">—</p></div></div>
+  <div class="card"><h2>Sudah Diproses</h2><input id="kbDoneQ" type="search" placeholder="Cari nama karyawan…" oninput="KB_DONE_Q=this.value;KB_DONE_SHOW=10;renderKasbonDone()" style="width:100%;margin-bottom:8px"><div id="kbDoneList"><p class="mut">—</p></div></div>
   <button class="btn btn-outline" onclick="show('dash')">← Kembali ke Dashboard</button>
 </div>
 
@@ -1541,7 +1542,7 @@ body.dark #rmCal .d.rm-locked{background:#0f172a!important;color:#475569!importa
 </nav>
 
 <script>
-var CFG=window.FIREBASE_CONFIG, APP_CODE=81, APP_VER='1.0.'+APP_CODE;
+var CFG=window.FIREBASE_CONFIG, APP_CODE=82, APP_VER='1.0.'+APP_CODE;
 var db=null, auth=null, COMPANY=null, CODE=null, UID=null, RULES=null, EMPS=[];
 /* ===== Item 7 (code 70): laporan error app ke Firestore (appErrors) — tulis saja, gagal tulis diam, tanpa loop ===== */
 var APP_NAME='owner';
@@ -3333,6 +3334,7 @@ function doLogin(){
 }
 function doLogout(){ RK_CACHE={}; RK_ROWS=[]; RK_PER=null; if(auth) auth.signOut(); $('mainNav').style.display='none'; NAVHIST=[]; COMPANY=null; CODE=null; var hc=$('hdrCompany'); if(hc) hc.textContent='—'; var hcc=$('hdrCompanyCode'); if(hcc) hcc.textContent='—'; var im=$('hdrLogo'); if(im){ im.style.display='none'; im.removeAttribute('src'); } var fb=$('hdrLogoFallback'); if(fb) fb.style.display='flex'; show('login'); }
 var CHANGELOG=[
+ {code:82, ver:'1.0.82', items:['Daftar kasbon Sudah Diproses: kasbon disetujui yang belum diserahkan kini selalu dipin paling atas tanpa batas 10, jadi tombol Tandai Sudah Dibayar selalu terjangkau.','Sisa daftar kasbon bisa dicari per nama karyawan dan dimuat bertahap dengan tombol Muat lagi.','Header menu Kasbon kini menampilkan nama + kode perusahaan yang sedang dibuka, biar tidak ketuker antar perusahaan.']},
  {code:81, ver:'1.0.81', items:['Buka Kunci Slip Rilis (khusus Owner): periode slip yang sudah rilis bisa dibuka untuk revisi maksimal 30 hari sejak rilis, maksimal 2 kali revisi, dan hanya bila periode berikutnya belum rilis. Wajib alasan, checklist dampak, dan ketik BUKA KUNCI.','Slip lama disimpan sebagai snapshot Direvisi dan semua langkah tercatat di audit yang tidak bisa diubah/dihapus. Selama revisi, karyawan tetap melihat slip lama dengan banner Sedang direvisi owner; begitu slip revisi dirilis, slip lama otomatis hilang dan karyawan hanya melihat slip terbaru.','Revisi jadwal/jam dan kasbon belum terkonfirmasi bisa diperbaiki di periode yang dibuka: owner memilih eksplisit potong di periode revisi (tercatat) atau karyawan konfirmasi dulu lalu potongan dipindah ke periode revisi.','Sesudah proses ulang ada pratinjau selisih gaji lama-baru per karyawan. Kelebihan bayar wajib dipilih penyelesaiannya sebelum rilis slip revisi: potong periode berikut (benar-benar terpotong), kembali tunai, atau ikhlaskan — semua tercatat audit. Rilis periode berikutnya diblokir selama revisi belum selesai.']},
  {code:80, ver:'1.0.80', items:['Kasbon yang sudah dibayar owner tapi belum dikonfirmasi karyawan kini punya badge dan daftar tersendiri, termasuk tanda perlu tindak lanjut bila lewat 3 hari.','Owner menandai kasbon sudah dibayar dengan pilihan tunai atau transfer dan bukti pembayaran (transfer wajib nomor referensi), dengan konfirmasi 2 lapis.','Saat proses gaji dan rilis slip, kasbon belum terkonfirmasi diperingatkan dengan nama dan nominalnya. Rilis slip menunggu owner memilih potong sebagai kasbon belum terkonfirmasi atau tunda ke periode berikut; pilihan tercatat.','Owner bisa membatalkan serah terima kasbon yang belum dikonfirmasi dengan alasan dan konfirmasi 2 lapis, selama belum ada potongan yang diterapkan. Potongan yang sama tampil di slip, laporan, dan export.']},
  {code:79, ver:'1.0.79', items:['Alpa kini dihitung per tanggal: tanggal jadwal Libur, jadwal belum diatur, izin, dan cuti tidak lagi dihitung alpa di laporan, proses gaji, export, dan slip. Hanya tanggal berjadwal shift kerja tanpa hadir yang alpa. Gaji pokok dan uang makan tetap dari hari hadir.','Revisi Massal baru: revisi jadwal banyak tanggal sekaligus dengan tap tanggal satu-satu (boleh loncat dan lintas bulan) ke shift yang ada atau Libur, plus koreksi jam massal untuk baris pulang kosong, telat, atau jadwal belum diatur.','Tanggal izin/cuti tidak ditimpa dan periode slip yang sudah rilis terkunci. Setiap tanggal tersimpan sendiri-sendiri dengan riwayat sebelum–sesudah, hasil sukses/gagal/dilewati per tanggal, dan tanda perlu proses ulang.','Karyawan baru tanpa shift benar-benar Belum diatur (tidak lagi ketarik satu-satunya shift perusahaan): tetap bisa absen hadir, telat dan lembur belum dihitung sampai owner mengatur jadwal, lalu hitung ulang otomatis.']},
@@ -4765,6 +4767,7 @@ function kasbonPotongPeriode(kasbonRows, payRows, ym){
 }
 var KASBON_LIST=[], KASBON_PAY_LIST=[];
 var KASBON_KONF_LIST=[], KASBON_DONE_LIST=[], PROSES_KASBON_WARN='';
+var KB_DONE_SHOW=10, KB_DONE_Q='';
 function kasbonSisaOwner(r){ return Math.max(0, (+r.amount||0)-(+r.paidAmount||0)); }
 function kasbonBelumKonfirmasi(r){ return !!r && (r.serahStatus||'belum')==='diserahkan' && (r.status==='disetujui'||r.status==='lunas'); }
 function kasbonTsMs(v){ if(!v) return 0; if(typeof v.toDate==='function'){ try{ return v.toDate().getTime(); }catch(e){ return 0; } } if(typeof v.seconds==='number') return v.seconds*1000; var d=new Date(v); return isNaN(d)?0:d.getTime(); }
@@ -4821,16 +4824,61 @@ function tandaiMonthlyKasbon(r,ym,alasan){
     return ref.update({perluProsesUlang:true,prosesUlangAlasan:alasan,prosesUlangAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){ return true; });
   }).catch(function(){ return false; });
 }
+
+function kasbonDoneRowHtml(r){
+  var tag=r.status==='lunas'?'<span class="badge b-hadir">✓ LUNAS</span>':r.status==='disetujui'?'<span class="badge b-hadir">✓ DISETUJUI</span>':'<span class="badge b-telat">✗ DITOLAK</span>';
+  var sisa=kasbonSisaOwner(r);
+  var info='<span class="mut">'+fmtRp(r.amount||0)+' · '+escHtml(labelPeriode(r.period||''))+(r.note?' · "'+escHtml(r.note)+'"':'')+'</span>';
+  if(r.status==='disetujui' || r.status==='lunas'){
+    var ss=r.serahStatus||'belum';
+    var serahTxt=ss==='diterima'?('Sudah diterima karyawan · '+kasbonMetodeLabel(r)):'Menunggu dibayar owner';
+    if(r.serahBatalAlasan) serahTxt+=' · Serah terima sebelumnya dibatalkan: '+r.serahBatalAlasan;
+    info+='<br><span class="mut">'+escHtml(serahTxt)+' · Sudah dibayar '+fmtRp(+r.paidAmount||0)+' · Sisa '+fmtRp(sisa)+'</span>';
+  }
+  var btn='';
+  if(r.status==='disetujui' && (r.serahStatus||'belum')==='belum'){
+    btn='<div style="margin-top:8px"><label class="mut" style="font-size:12px">Cara bayar</label><select id="kbMetode_'+r.id+'" style="width:100%;margin:4px 0"><option value="tunai">Tunai</option><option value="transfer">Transfer</option></select>'
+      +'<label class="mut" style="font-size:12px">Bukti / nomor referensi (wajib untuk transfer, opsional untuk tunai)</label><input id="kbBukti_'+r.id+'" placeholder="cth nomor referensi transfer / catatan bukti tunai" style="width:100%;margin:4px 0">'
+      +'<label class="mut" style="font-size:12px">Tanggal dibayar</label><input id="kbTgl_'+r.id+'" type="date" value="'+todayStr()+'" style="width:100%;margin:4px 0">'
+      +'<button class="btn btn-teal" onclick="tanyaTandaiDibayarKasbon(\''+r.id+'\')">Tandai Sudah Dibayar ke Karyawan</button></div>';
+  }
+  return '<div style="padding:6px 0;border-bottom:1px solid #f1f5f9"><div class="row"><span><b>'+escHtml(r.name||'')+'</b><br>'+info+'</span>'+tag+'</div>'+btn+'</div>';
+}
+function renderKasbonDone(){
+  var el=$('kbDoneList'); if(!el) return;
+  var q=String(KB_DONE_Q||'').trim().toLowerCase();
+  function cocok(r){ return !q || String(r.name||'').toLowerCase().indexOf(q)>=0; }
+  var pin=[], sisa=[];
+  (KASBON_DONE_LIST||[]).forEach(function(r){
+    if(r.status==='disetujui' && (r.serahStatus||'belum')==='belum') pin.push(r); else sisa.push(r);
+  });
+  var h='';
+  var pinTampil=pin.filter(cocok);
+  if(pinTampil.length){
+    h+='<div class="ok" style="margin-bottom:8px;background:#fef3c7;color:#92400e"><b>Belum diserahkan — perlu ditandai dibayar ('+pinTampil.length+')</b><br>Kasbon ini selalu tampil paling atas. Tandai sudah dibayar supaya tombol konfirmasi Sudah Diterima muncul di karyawan.</div>';
+    pinTampil.forEach(function(r){ h+=kasbonDoneRowHtml(r); });
+  }
+  var sisaTampil=sisa.filter(cocok);
+  sisaTampil.slice(0,KB_DONE_SHOW).forEach(function(r){ h+=kasbonDoneRowHtml(r); });
+  if(sisaTampil.length>KB_DONE_SHOW){
+    h+='<button class="btn btn-outline" style="margin-top:10px" onclick="KB_DONE_SHOW+=10;renderKasbonDone()">Muat lagi ('+(sisaTampil.length-KB_DONE_SHOW)+' kasbon lagi)</button>';
+  }
+  if(!pinTampil.length && !sisaTampil.length) h='<p class="mut">'+(q?'Tidak ada kasbon untuk nama itu.':'—')+'</p>';
+  el.innerHTML=h;
+}
 function muatKasbonOwner(){
   if(!CODE||!db) return Promise.resolve(0);
   var col=db.collection('companies').doc(CODE);
   var pReq=col.collection('kasbonRequests').orderBy('createdAt','desc').limit(50).get();
   var pPay=col.collection('kasbonPayments').where('status','==','menunggu').get().catch(function(){ return {forEach:function(){}}; });
   var pKonf=ambilKasbonBelumKonfirmasi().catch(function(){ return []; });
-  return Promise.all([pReq, pPay, pKonf]).then(function(res){
-    var qs=res[0], pq=res[1], konf=res[2]||[];
-    var pending=[], done=[];
-    qs.forEach(function(d){ var r=d.data(); r.id=d.id; if(r.status==='menunggu') pending.push(r); else if(!kasbonBelumKonfirmasi(r)) done.push(r); });
+  var pBelum=col.collection('kasbonRequests').where('serahStatus','==','belum').get().catch(function(){ return {forEach:function(){}}; });
+  var lbl=$('kbCompanyLbl'); if(lbl) lbl.textContent=((COMPANY&&COMPANY.name)?COMPANY.name:'Perusahaan')+' · '+(CODE||'');
+  return Promise.all([pReq, pPay, pKonf, pBelum]).then(function(res){
+    var qs=res[0], pq=res[1], konf=res[2]||[], qb=res[3];
+    var pending=[], done=[], seenDone={};
+    qs.forEach(function(d){ var r=d.data(); r.id=d.id; if(r.status==='menunggu') pending.push(r); else if(!kasbonBelumKonfirmasi(r)){ done.push(r); seenDone[r.id]=1; } });
+    qb.forEach(function(d){ var r=d.data(); r.id=d.id; if(r.status==='disetujui' && !seenDone[r.id]){ done.push(r); seenDone[r.id]=1; } });
     KASBON_LIST=pending; KASBON_DONE_LIST=done; KASBON_KONF_LIST=konf;
     var pays=[]; pq.forEach(function(d){ var p=d.data(); p.id=d.id; pays.push(p); });
     KASBON_PAY_LIST=pays;
@@ -4856,27 +4904,7 @@ function muatKasbonOwner(){
       h3+='<div class="card" style="box-shadow:none;border:1px solid #e2e8f0"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><b>'+escHtml(p.name||'')+'</b><br><span class="mut">Bayar '+fmtRp(p.amount||0)+' · '+escHtml(labelPeriode(p.period||''))+' · Kasbon '+fmtRp(p.kasbonAmount||0)+'</span></div><span class="badge b-izin">BAYAR SEBAGIAN</span></div><div style="margin-top:8px"><label class="mut" style="font-size:12px">Jumlah yang benar-benar diterima (Rp) — owner boleh sesuaikan</label><input id="kbPayAmt_'+p.id+'" type="number" min="1" value="'+(+p.amount||0)+'" style="width:100%;margin-top:4px"></div><div class="ok" style="margin-top:8px">Setujui → potongan '+escHtml(labelPeriode(p.period||''))+' jadi sejumlah yang disetujui, sisanya ke bulan depan. Bayar penuh = sisa utang jadi 0.</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-green" style="flex:1" onclick="prosesBayarSebagian(\''+p.id+'\',true)">✓ Setujui</button><button class="btn btn-red" style="flex:1" onclick="tolakBayarSebagian(\''+p.id+'\')">✗ Tolak</button></div></div>';
     });
     var el3=$('kbPayList'); if(el3) el3.innerHTML=h3||'<p class="mut">Tidak ada pengajuan bayar sebagian menunggu.</p>';
-    var h2='';
-    done.slice(0,10).forEach(function(r){
-      var tag=r.status==='lunas'?'<span class="badge b-hadir">✓ LUNAS</span>':r.status==='disetujui'?'<span class="badge b-hadir">✓ DISETUJUI</span>':'<span class="badge b-telat">✗ DITOLAK</span>';
-      var sisa=kasbonSisaOwner(r);
-      var info='<span class="mut">'+fmtRp(r.amount||0)+' · '+escHtml(labelPeriode(r.period||''))+(r.note?' · "'+escHtml(r.note)+'"':'')+'</span>';
-      if(r.status==='disetujui' || r.status==='lunas'){
-        var ss=r.serahStatus||'belum';
-        var serahTxt=ss==='diterima'?('Sudah diterima karyawan · '+kasbonMetodeLabel(r)):'Menunggu dibayar owner';
-        if(r.serahBatalAlasan) serahTxt+=' · Serah terima sebelumnya dibatalkan: '+r.serahBatalAlasan;
-        info+='<br><span class="mut">'+escHtml(serahTxt)+' · Sudah dibayar '+fmtRp(+r.paidAmount||0)+' · Sisa '+fmtRp(sisa)+'</span>';
-      }
-      var btn='';
-      if(r.status==='disetujui' && (r.serahStatus||'belum')==='belum'){
-        btn='<div style="margin-top:8px"><label class="mut" style="font-size:12px">Cara bayar</label><select id="kbMetode_'+r.id+'" style="width:100%;margin:4px 0"><option value="tunai">Tunai</option><option value="transfer">Transfer</option></select>'
-          +'<label class="mut" style="font-size:12px">Bukti / nomor referensi (wajib untuk transfer, opsional untuk tunai)</label><input id="kbBukti_'+r.id+'" placeholder="cth nomor referensi transfer / catatan bukti tunai" style="width:100%;margin:4px 0">'
-          +'<label class="mut" style="font-size:12px">Tanggal dibayar</label><input id="kbTgl_'+r.id+'" type="date" value="'+todayStr()+'" style="width:100%;margin:4px 0">'
-          +'<button class="btn btn-teal" onclick="tanyaTandaiDibayarKasbon(\''+r.id+'\')">Tandai Sudah Dibayar ke Karyawan</button></div>';
-      }
-      h2+='<div style="padding:6px 0;border-bottom:1px solid #f1f5f9"><div class="row"><span><b>'+escHtml(r.name||'')+'</b><br>'+info+'</span>'+tag+'</div>'+btn+'</div>';
-    });
-    var el2=$('kbDoneList'); if(el2) el2.innerHTML=h2||'<p class="mut">—</p>';
+    renderKasbonDone();
     return pending.length;
   }).catch(function(e){ var el=$('kbList'); if(el) el.innerHTML='<p class="mut">Gagal memuat: '+escHtml(e.message)+'</p>'; return 0; });
 }
