@@ -29,7 +29,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #pwaShortcutModal .done{width:100%;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:#2563eb;color:#fff;font-family:inherit}
 #pwaShortcutRow .pwa-sc-ic{display:inline-flex;vertical-align:-3px;margin-right:6px}
 </style>
-<!-- My Absensi PWA owner code83 — satu source apps/owner.html -->
+<!-- My Absensi PWA owner code84 — satu source apps/owner.html -->
 <title>My Absensi Owner — Miauw Project</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1542,7 +1542,7 @@ body.dark #rmCal .d.rm-locked{background:#0f172a!important;color:#475569!importa
 </nav>
 
 <script>
-var CFG=window.FIREBASE_CONFIG, APP_CODE=83, APP_VER='1.0.'+APP_CODE;
+var CFG=window.FIREBASE_CONFIG, APP_CODE=84, APP_VER='1.0.'+APP_CODE;
 var db=null, auth=null, COMPANY=null, CODE=null, UID=null, RULES=null, EMPS=[];
 /* ===== Item 7 (code 70): laporan error app ke Firestore (appErrors) — tulis saja, gagal tulis diam, tanpa loop ===== */
 var APP_NAME='owner';
@@ -3334,6 +3334,7 @@ function doLogin(){
 }
 function doLogout(){ RK_CACHE={}; RK_ROWS=[]; RK_PER=null; if(auth) auth.signOut(); $('mainNav').style.display='none'; NAVHIST=[]; COMPANY=null; CODE=null; var hc=$('hdrCompany'); if(hc) hc.textContent='—'; var hcc=$('hdrCompanyCode'); if(hcc) hcc.textContent='—'; var im=$('hdrLogo'); if(im){ im.style.display='none'; im.removeAttribute('src'); } var fb=$('hdrLogoFallback'); if(fb) fb.style.display='flex'; show('login'); }
 var CHANGELOG=[
+ {code:84, ver:'1.0.84', items:['Kasbon yang sudah lunas kepotong (sisa Rp0) tidak lagi tampil di Menunggu Konfirmasi Karyawan — badge dan tombol Potong/Tunda/Batalkan hilang, pindah ke riwayat Sudah Diproses berlabel LUNAS dipotong sebagai kasbon belum terkonfirmasi.','Rilis slip periode berikut tidak lagi diblokir kasbon sisa Rp0, dan keputusan potongan yang sudah diterapkan tidak bisa dibalik. Data lama tidak perlu diubah, tampilannya langsung benar.']},
  {code:83, ver:'1.0.83', items:['Kasbon status DISETUJUI yang belum diserahkan kini selalu tampil dipin paling atas di semua perusahaan (tidak tertutup batas daftar maupun pencarian nama) dengan tombol Tandai Sudah Dibayar ke Karyawan — owner isi cara bayar tunai/transfer + bukti, konfirmasi 2 lapis.','Sesudah owner menandai dibayar, tombol konfirmasi Sudah Diterima muncul di karyawan; proses/proses ulang gaji sesudahnya memasukkan potongan ke periode yang sesuai, anti-dobel satu catatan potongan per kasbon per periode.','Badge kasbon kini juga menghitung kasbon disetujui yang belum diserahkan. Kasbon yang sudah diterima/lunas tidak ada tombol tandai ulang. Slip yang sudah rilis tetap terkunci — buka kunci periode dulu untuk generate ulang slip revisi.']},
  {code:82, ver:'1.0.82', items:['Daftar kasbon Sudah Diproses: kasbon disetujui yang belum diserahkan kini selalu dipin paling atas tanpa batas 10, jadi tombol Tandai Sudah Dibayar selalu terjangkau.','Sisa daftar kasbon bisa dicari per nama karyawan dan dimuat bertahap dengan tombol Muat lagi.','Header menu Kasbon kini menampilkan nama + kode perusahaan yang sedang dibuka, biar tidak ketuker antar perusahaan.']},
  {code:81, ver:'1.0.81', items:['Buka Kunci Slip Rilis (khusus Owner): periode slip yang sudah rilis bisa dibuka untuk revisi maksimal 30 hari sejak rilis, maksimal 2 kali revisi, dan hanya bila periode berikutnya belum rilis. Wajib alasan, checklist dampak, dan ketik BUKA KUNCI.','Slip lama disimpan sebagai snapshot Direvisi dan semua langkah tercatat di audit yang tidak bisa diubah/dihapus. Selama revisi, karyawan tetap melihat slip lama dengan banner Sedang direvisi owner; begitu slip revisi dirilis, slip lama otomatis hilang dan karyawan hanya melihat slip terbaru.','Revisi jadwal/jam dan kasbon belum terkonfirmasi bisa diperbaiki di periode yang dibuka: owner memilih eksplisit potong di periode revisi (tercatat) atau karyawan konfirmasi dulu lalu potongan dipindah ke periode revisi.','Sesudah proses ulang ada pratinjau selisih gaji lama-baru per karyawan. Kelebihan bayar wajib dipilih penyelesaiannya sebelum rilis slip revisi: potong periode berikut (benar-benar terpotong), kembali tunai, atau ikhlaskan — semua tercatat audit. Rilis periode berikutnya diblokir selama revisi belum selesai.']},
@@ -4770,7 +4771,8 @@ var KASBON_LIST=[], KASBON_PAY_LIST=[];
 var KASBON_KONF_LIST=[], KASBON_DONE_LIST=[], PROSES_KASBON_WARN='';
 var KB_DONE_SHOW=10, KB_DONE_Q='';
 function kasbonSisaOwner(r){ return Math.max(0, (+r.amount||0)-(+r.paidAmount||0)); }
-function kasbonBelumKonfirmasi(r){ return !!r && (r.serahStatus||'belum')==='diserahkan' && (r.status==='disetujui'||r.status==='lunas'); }
+function kasbonBelumKonfirmasi(r){ return !!r && (r.serahStatus||'belum')==='diserahkan' && (r.status==='disetujui'||r.status==='lunas') && kasbonSisaOwner(r)>0; }
+function kasbonLunasBelumTerkonfirmasi(r){ return !!r && (r.serahStatus||'belum')==='diserahkan' && (r.status==='disetujui'||r.status==='lunas') && kasbonSisaOwner(r)<=0; }
 function kasbonTsMs(v){ if(!v) return 0; if(typeof v.toDate==='function'){ try{ return v.toDate().getTime(); }catch(e){ return 0; } } if(typeof v.seconds==='number') return v.seconds*1000; var d=new Date(v); return isNaN(d)?0:d.getTime(); }
 function kasbonPerluTindakLanjut(r,nowMs){ var ms=kasbonTsMs(r&&r.diserahkanAt); return !!(ms && ((nowMs||Date.now())-ms)>3*24*60*60*1000); }
 function kasbonMetodeLabel(r){
@@ -4837,7 +4839,7 @@ function kasbonDoneRowHtml(r){
   var info='<span class="mut">'+fmtRp(r.amount||0)+' · '+escHtml(labelPeriode(r.period||''))+(r.note?' · "'+escHtml(r.note)+'"':'')+'</span>';
   if(r.status==='disetujui' || r.status==='lunas'){
     var ss=r.serahStatus||'belum';
-    var serahTxt=ss==='diterima'?('Sudah diterima karyawan · '+kasbonMetodeLabel(r)):'Menunggu dibayar owner';
+    var serahTxt=ss==='diterima'?('Sudah diterima karyawan · '+kasbonMetodeLabel(r)):kasbonLunasBelumTerkonfirmasi(r)?('LUNAS — dipotong sebagai kasbon belum terkonfirmasi'+(r.potongKeputusanPeriod?' (keputusan owner '+labelPeriode(r.potongKeputusanPeriod)+')':'')+' · '+kasbonMetodeLabel(r)):ss==='diserahkan'?('Sudah dibayar owner — menunggu konfirmasi karyawan · '+kasbonMetodeLabel(r)):'Menunggu dibayar owner';
     if(r.serahBatalAlasan) serahTxt+=' · Serah terima sebelumnya dibatalkan: '+r.serahBatalAlasan;
     info+='<br><span class="mut">'+escHtml(serahTxt)+' · Sudah dibayar '+fmtRp(+r.paidAmount||0)+' · Sisa '+fmtRp(sisa)+'</span>';
   }
@@ -4964,6 +4966,8 @@ function pilihKeputusanKasbon(id,keputusan){
     if(!res[0].exists){ showPop('Tidak Ditemukan','Kasbon tidak ditemukan — muat ulang','err'); return; }
     if(res[1].exists&&res[1].data().released){ showPop('Periode Terkunci','Slip '+labelPeriode(ym)+' sudah dirilis — keputusan potongan periode ini terkunci.','err'); return; }
     var r=res[0].data();
+    if(kasbonSisaOwner(r)<=0){ showPop('Kasbon Sudah Lunas','Kasbon ini sisa Rp0 — potongan sudah diterapkan, keputusan tidak bisa dibalik.','err'); return; }
+    if((+r.paidAmount||0)>0 && r.potongKeputusan==='potong' && keputusan!=='potong'){ showPop('Potongan Sudah Diterapkan','Potongan kasbon ini sudah diterapkan sebagian/penuh — keputusan tidak bisa dibalik ke tunda.','err'); return; }
     if(!kasbonBelumKonfirmasi(r)){ showPop('Sudah Terkonfirmasi','Kasbon ini sudah tidak menunggu konfirmasi.','err'); return; }
     var label=keputusan==='potong'?'POTONG sebagai kasbon belum terkonfirmasi':'TUNDA ke periode berikut';
     konfirmasi2LapisKasbon('Keputusan Potongan Kasbon',
@@ -4993,6 +4997,7 @@ function batalSerahKasbon(id){
   return Promise.all([ref.get(),col.collection('kasbonPayments').where('kasbonId','==',id).get()]).then(function(res){
     if(!res[0].exists){ showPop('Tidak Ditemukan','Kasbon tidak ditemukan — muat ulang','err'); return; }
     var r=res[0].data();
+    if(kasbonSisaOwner(r)<=0){ showPop('Kasbon Sudah Lunas','Kasbon ini sisa Rp0 — potongan sudah diterapkan, serah terima tidak bisa dibatalkan.','err'); return; }
     if(!kasbonBelumKonfirmasi(r)){ showPop('Tidak Bisa Dibatalkan','Kasbon ini sudah tidak menunggu konfirmasi.','err'); return; }
     var adaPotongan=(+r.paidAmount||0)>0;
     res[1].forEach(function(d){ if(d.data().status==='disetujui') adaPotongan=true; });
