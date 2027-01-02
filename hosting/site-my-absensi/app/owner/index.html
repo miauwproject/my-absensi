@@ -29,7 +29,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #pwaShortcutModal .done{width:100%;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:#2563eb;color:#fff;font-family:inherit}
 #pwaShortcutRow .pwa-sc-ic{display:inline-flex;vertical-align:-3px;margin-right:6px}
 </style>
-<!-- My Absensi PWA owner code85 — satu source apps/owner.html -->
+<!-- My Absensi PWA owner code200 — satu source apps/owner.html -->
 <title>My Absensi Owner — Miauw Project</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1543,7 +1543,7 @@ body.dark #rmCal .d.rm-locked{background:#0f172a!important;color:#475569!importa
 </nav>
 
 <script>
-var CFG=window.FIREBASE_CONFIG, APP_CODE=85, APP_VER='1.0.'+APP_CODE;
+var CFG=window.FIREBASE_CONFIG, APP_CODE=200, APP_VER='2.0.0';
 var db=null, auth=null, COMPANY=null, CODE=null, UID=null, RULES=null, EMPS=[];
 /* ===== Item 7 (code 70): laporan error app ke Firestore (appErrors) — tulis saja, gagal tulis diam, tanpa loop ===== */
 var APP_NAME='owner';
@@ -1577,6 +1577,12 @@ function shiftResmi(emp,iso,list){
   if(jd==='Libur'||jd==='Izin'||jd==='Cuti') return {nama:jd,mulai:null,selesai:null,khusus:true,sumber:'jadwal'};
   if(jd){ var f=cariShift(jd,l); if(f){ f.sumber='jadwal'; return f; }
     return {nama:'Belum diatur',mulai:null,selesai:null,belum:true,sumber:'jadwal',namaDiminta:jd}; }
+  /* V2.0.0: mulai Januari 2027 default shift kosong — tanpa jadwal
+     per tanggal = Belum diatur (absen hadir, telat/lembur belum
+     dihitung) sampai owner mengatur jam; Desember 2026 ke belakang
+     tetap memakai shift default existing. Jadwal per tanggal yang
+     sudah diatur owner tetap menang di semua bulan. */
+  if(iso>='2027-01-01') return {nama:'Belum diatur',mulai:null,selesai:null,belum:true,sumber:'belum'};
   var def=(emp&&emp.shift)||'';
   if(def){ var g=cariShift(def,l); if(g){ g.sumber='default'; return g; } }
   return {nama:'Belum diatur',mulai:null,selesai:null,belum:true,sumber:'belum'};
@@ -3335,6 +3341,7 @@ function doLogin(){
 }
 function doLogout(){ RK_CACHE={}; RK_ROWS=[]; RK_PER=null; if(auth) auth.signOut(); $('mainNav').style.display='none'; NAVHIST=[]; COMPANY=null; CODE=null; var hc=$('hdrCompany'); if(hc) hc.textContent='—'; var hcc=$('hdrCompanyCode'); if(hcc) hcc.textContent='—'; var im=$('hdrLogo'); if(im){ im.style.display='none'; im.removeAttribute('src'); } var fb=$('hdrLogoFallback'); if(fb) fb.style.display='flex'; show('login'); }
 var CHANGELOG=[
+ {code:200, ver:'2.0.0', items:['Versi Owner, Karyawan, dan Dev kini setara V2.0.0.','Mulai Januari 2027 default shift kosong (Belum diatur) sampai owner mengatur jam kerja per tanggal — karyawan tetap bisa absen hadir, telat dan lembur belum dihitung, lalu hitung ulang langsung begitu jadwal diatur. Jadwal Desember 2026 ke belakang tetap seperti sebelumnya.']},
  {code:85, ver:'1.0.85', items:['Pencegahan hapus karyawan: karyawan yang punya absensi atau slip periode belum final (belum rilis/sedang revisi/perlu proses ulang) tidak bisa dihapus — diarahkan nonaktifkan saja supaya slip tetap bisa diproses.','Hapus karyawan sekarang soft-delete: masuk Sampah Karyawan 30 hari di menu Karyawan, bisa dipulihkan sebagai nonaktif, konfirmasi 2 lapis ketik nama persis.']},
  {code:84, ver:'1.0.84', items:['Kasbon yang sudah lunas kepotong (sisa Rp0) tidak lagi tampil di Menunggu Konfirmasi Karyawan — badge dan tombol Potong/Tunda/Batalkan hilang, pindah ke riwayat Sudah Diproses berlabel LUNAS dipotong sebagai kasbon belum terkonfirmasi.','Rilis slip periode berikut tidak lagi diblokir kasbon sisa Rp0, dan keputusan potongan yang sudah diterapkan tidak bisa dibalik. Data lama tidak perlu diubah, tampilannya langsung benar.']},
  {code:83, ver:'1.0.83', items:['Kasbon status DISETUJUI yang belum diserahkan kini selalu tampil dipin paling atas di semua perusahaan (tidak tertutup batas daftar maupun pencarian nama) dengan tombol Tandai Sudah Dibayar ke Karyawan — owner isi cara bayar tunai/transfer + bukti, konfirmasi 2 lapis.','Sesudah owner menandai dibayar, tombol konfirmasi Sudah Diterima muncul di karyawan; proses/proses ulang gaji sesudahnya memasukkan potongan ke periode yang sesuai, anti-dobel satu catatan potongan per kasbon per periode.','Badge kasbon kini juga menghitung kasbon disetujui yang belum diserahkan. Kasbon yang sudah diterima/lunas tidak ada tombol tandai ulang. Slip yang sudah rilis tetap terkunci — buka kunci periode dulu untuk generate ulang slip revisi.']},
@@ -3414,11 +3421,11 @@ function cekUpdate(){ try{
     var card=$('updCard'); if(!card) return;
     if(!ada){ card.style.display='none'; return; }
     if(updSnoozed()){ card.style.display='none'; return; }
-    $('updVer').textContent='1.0.'+vc;
+    $('updVer').textContent=v.versionNameOwner||('1.0.'+vc);
     _updUrl=v.apkOwner||v.apkUrl||'';
-    _updFile='absensi-owner_v1.0.'+vc+'-code'+vc+'.apk';
+    _updFile='absensi-owner_v'+(v.versionNameOwner||('1.0.'+vc))+'-code'+vc+'.apk';
     card.style.display='block';
-    try{ var _lk='abs_owner_last_upd'; if(String(localStorage.getItem(_lk))!==String(vc)){ localStorage.setItem(_lk, String(vc)); notifOwner('upd','Update Tersedia','My Absensi Owner v1.0.'+vc+' tersedia.'); } }catch(e){}
+    try{ var _lk='abs_owner_last_upd'; if(String(localStorage.getItem(_lk))!==String(vc)){ localStorage.setItem(_lk, String(vc)); notifOwner('upd','Update Tersedia','My Absensi Owner v'+(v.versionNameOwner||('1.0.'+vc))+' tersedia.'); } }catch(e){}
   }).catch(function(){}); }catch(e){} }
 /* ===== Notifikasi suara Owner (code 62) — salin dari Karyawan code 50 ===== */
 // 8 opsi suara terkonfirmasi user. 'default' = suara notifikasi HP (tanpa file).
@@ -3587,7 +3594,7 @@ function updStartDownload(){
   var plug=capApkUpd();
   if(!plug){ updDlFallback(url,'Pembaruan tidak tersedia'); return; }
   _updDone=false; _updRetried=false; _updRetrying=false; _updFailN=0;
-  if(!_updFile) _updFile='absensi-owner_v1.0.'+APP_CODE+'-code'+APP_CODE+'.apk';
+  if(!_updFile) _updFile='absensi-owner_v'+APP_VER+'-code'+APP_CODE+'.apk';
   var btn=$('updGoBtn'); if(btn) btn.style.display='none';
   var prog=$('updProg'); if(prog) prog.style.display='block';
   updSetProg(0);
