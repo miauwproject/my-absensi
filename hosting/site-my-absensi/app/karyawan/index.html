@@ -29,7 +29,7 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 #pwaShortcutModal .done{width:100%;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:#2563eb;color:#fff;font-family:inherit}
 #pwaShortcutRow .pwa-sc-ic{display:inline-flex;vertical-align:-3px;margin-right:6px}
 </style>
-<!-- My Absensi PWA karyawan code66 — satu source apps/karyawan.html -->
+<!-- My Absensi PWA karyawan code200 — satu source apps/karyawan.html -->
 <title>My Absensi — Miauw Project</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1138,8 +1138,9 @@ body.dark .manual-entry{background:#451a03}body.dark .manual-row{background:#1e2
 <script>
 /* ===== Core (ringkas, inline agar 1 file) ===== */
 var CFG = window.FIREBASE_CONFIG;
-var APP_CODE=66, APP_VER='1.0.'+APP_CODE;
+var APP_CODE=200, APP_VER='2.0.0';
 var CHANGELOG=[
+ {code:200, ver:'2.0.0', items:['Versi Owner, Karyawan, dan Dev kini setara V2.0.0.','Slip gaji kini dua tombol: UNDUH menyimpan file ke folder yang dipilih, SHARE membagikan ke WhatsApp/Drive.','Mulai Januari 2027 jadwal yang belum diatur owner tampil Belum diatur — absen tetap tercatat hadir, telat belum dihitung sampai owner mengatur jam kerja.']},
  {code:66, ver:'1.0.66', items:['Pembaruan sinkron Owner85: hapus karyawan dicegah bila absensi/slip periode belum final, dan hapus menjadi sampah 30 hari yang bisa dipulihkan owner.']},
  {code:65, ver:'1.0.65', items:['Kasbon yang sudah lunas kepotong (sisa Rp0) tidak lagi ditagih konfirmasi Sudah Diterima — pengingat dan tombolnya hilang, riwayat berlabel LUNAS dipotong sebagai kasbon belum terkonfirmasi.']},
  {code:64, ver:'1.0.64', items:['Pembaruan sinkron Owner83: kasbon DISETUJUI yang belum diserahkan selalu dipin paling atas di owner dengan tombol Tandai Sudah Dibayar, jadi tombol konfirmasi Sudah Diterima di karyawan muncul sesudah owner menandai dibayar. Kasbon yang sudah diterima tidak perlu ditandai lagi.']},
@@ -1203,6 +1204,12 @@ function shiftResmi(emp,iso,list){
   if(jd==='Libur'||jd==='Izin'||jd==='Cuti') return {nama:jd,mulai:null,selesai:null,khusus:true,sumber:'jadwal'};
   if(jd){ var f=cariShift(jd,l); if(f){ f.sumber='jadwal'; return f; }
     return {nama:'Belum diatur',mulai:null,selesai:null,belum:true,sumber:'jadwal',namaDiminta:jd}; }
+  /* V2.0.0: mulai Januari 2027 default shift kosong — tanpa jadwal
+     per tanggal = Belum diatur (absen hadir, telat/lembur belum
+     dihitung) sampai owner mengatur jam; Desember 2026 ke belakang
+     tetap memakai shift default existing. Jadwal per tanggal yang
+     sudah diatur owner tetap menang di semua bulan. */
+  if(iso>='2027-01-01') return {nama:'Belum diatur',mulai:null,selesai:null,belum:true,sumber:'belum'};
   var def=(emp&&emp.shift)||'';
   if(def){ var g=cariShift(def,l); if(g){ g.sumber='default'; return g; } }
   return {nama:'Belum diatur',mulai:null,selesai:null,belum:true,sumber:'belum'};
@@ -1820,7 +1827,7 @@ function doLogout(){ tutupBioKar(); if(auth) auth.signOut(); localStorage.remove
 var _updLastCheck=0;
 function updSnoozed(){ try{ return localStorage.getItem('updNantiTgl')===todayStr(); }catch(e){ return false; } }
 function tundaUpdateBesok(){ try{ localStorage.setItem('updNantiTgl', todayStr()); }catch(e){} var b=$('updCard'); if(b) b.style.display='none'; return false; }
-var _updUrl='', _updVc=0;
+var _updUrl='', _updVc=0, _updVer='';
 var updDl={timer:null,done:false,retried:false,retrying:false,failN:0,url:'',file:''};
 function capApkUpd(){ try{ return (window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ApkUpdate)||null; }catch(e){ return null; } }
 function updDlReasonText(r){
@@ -1856,7 +1863,7 @@ function updStartDownload(){
   if(updDl.timer||updDl.done) return;
   var plug=capApkUpd();
   if(!plug){ updDlFallback(url,'Plugin update tidak tersedia'); return; }
-  updDl={timer:null,done:false,retried:false,retrying:false,failN:0,url:url,file:'absensi-karyawan_v1.0.'+(_updVc||APP_CODE)+'-code'+(_updVc||APP_CODE)+'.apk'};
+  updDl={timer:null,done:false,retried:false,retrying:false,failN:0,url:url,file:'absensi-karyawan_v'+(_updVer||APP_VER)+'-code'+(_updVc||APP_CODE)+'.apk'};
   updProgShow(0);
   try{
     var p=plug.downloadDirect({url:url,fileName:updDl.file});
@@ -1911,10 +1918,10 @@ function cekUpdate(){ try{
     var card=$('updCard'); if(!card) return;
     if(!ada){ card.style.display='none'; return; }
     if(updSnoozed()){ card.style.display='none'; return; }
-    $('updVer').textContent='1.0.'+vc;
-    _updUrl=v.apkKaryawan||v.apkUrl||''; _updVc=vc;
+    $('updVer').textContent=v.versionNameKaryawan||('1.0.'+vc);
+    _updUrl=v.apkKaryawan||v.apkUrl||''; _updVc=vc; _updVer=v.versionNameKaryawan||'';
     card.style.display='block';
-    try{ var _lk='abs_kar_last_upd'; if(String(localStorage.getItem(_lk))!==String(vc)){ localStorage.setItem(_lk, String(vc)); notifKar('upd','Update Tersedia','My Absensi v1.0.'+vc+' tersedia.'); } }catch(e){}
+    try{ var _lk='abs_kar_last_upd'; if(String(localStorage.getItem(_lk))!==String(vc)){ localStorage.setItem(_lk, String(vc)); notifKar('upd','Update Tersedia','My Absensi v'+(v.versionNameKaryawan||('1.0.'+vc))+' tersedia.'); } }catch(e){}
   }).catch(function(){}); }catch(e){} }
 
 /* ===== GPS ===== */
@@ -3152,27 +3159,77 @@ function gambarSlipPdf(doc, co, m, g, ymLabel, nama, jabatan, logoWM){
     });
   }catch(e){}
 }
-// Simpan PDF ke cache lalu buka menu berbagi (Simpan ke Files / Drive / WA).
-function simpanBagikanPdf(doc, fname){
-  var cap=window.Capacitor && window.Capacitor.Plugins;
-  var fs=cap && cap.Filesystem, sh=cap && cap.Share;
-  if(!fs || !sh){ showPop('Butuh Update Aplikasi','Fitur unduh butuh update aplikasi','err'); return; }
-  var b64=doc.output('datauristring').split(',')[1];
-  fs.writeFile({path:fname, data:b64, directory:'CACHE'}).then(function(r){
-    return sh.share({title:'Slip Gaji', text:fname, url:r.uri, dialogTitle:'Simpan / bagikan slip gaji'});
-  }).then(function(){ showPop('Slip Siap','Slip siap - pilih Simpan / Drive / WA di menu berbagi','ok'); }).catch(function(e){ showPop('Gagal Unduh Slip','Gagal unduh slip: '+(e.message||e),'err'); });
+/* V2.0.0 slip karyawan: UNDUH = simpan file ke folder yang dipilih
+   (Android pemilih file resmi SAF, PWA showSaveFilePicker / unduhan
+   browser, iPhone Bagikan -> Simpan ke File). SHARE = menu berbagi.
+   Tidak ada tombol Save As terpisah. */
+function slipPdfBlob(doc){ return doc.output('blob'); }
+async function buatSlipPdf(){
+  if(!SLIP_DATA){ showPop('Slip Belum Dimuat','Slip belum dimuat','err'); return null; }
+  if(typeof window.jspdf==='undefined'){ showPop('PDF Belum Siap','Pustaka PDF belum termuat - coba lagi','err'); return null; }
+  var logoWM = await prosesLogoWatermark(COMPANY && COMPANY.logo);
+  var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  var m=SLIP_DATA.m;
+  gambarSlipPdf(doc, COMPANY||{}, m, m, SLIP_DATA.ymLabel, EMP.name, EMP.jabatan, logoWM);
+  var fname='Slip-Gaji-'+SLIP_DATA.ym+'-'+(EMP.name||'karyawan').replace(/[^a-zA-Z0-9]+/g,'-')+'.pdf';
+  return {doc:doc, fname:fname};
 }
 async function unduhSlipPdf(){
-  if(!SLIP_DATA){ showPop('Slip Belum Dimuat','Slip belum dimuat','err'); return; }
-  if(typeof window.jspdf==='undefined'){ showPop('PDF Belum Siap','Pustaka PDF belum termuat - coba lagi','err'); return; }
   try{
-    var logoWM = await prosesLogoWatermark(COMPANY && COMPANY.logo);
-    var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
-    var m=SLIP_DATA.m;
-    gambarSlipPdf(doc, COMPANY||{}, m, m, SLIP_DATA.ymLabel, EMP.name, EMP.jabatan, logoWM);
-    var fname='Slip-Gaji-'+SLIP_DATA.ym+'-'+(EMP.name||'karyawan').replace(/[^a-zA-Z0-9]+/g,'-')+'.pdf';
-    simpanBagikanPdf(doc, fname);
-  }catch(e){ showPop('Gagal Buat PDF','Gagal buat PDF: '+(e.message||e),'err'); }
+    var r=await buatSlipPdf(); if(!r) return;
+    var cap=window.Capacitor && window.Capacitor.Plugins;
+    var fb=cap && cap.FileBridge;
+    if(fb && fb.saveAs){
+      var b64=r.doc.output('datauristring').split(',')[1];
+      var res=await fb.saveAs({name:r.fname, data:b64, mime:'application/pdf'});
+      if(res && res.cancelled) return;
+      showPop('Slip Tersimpan','Slip gaji tersimpan di folder yang dipilih.','ok'); return;
+    }
+    var blob=slipPdfBlob(r.doc);
+    if(window.showSaveFilePicker){
+      try{
+        var handle=await window.showSaveFilePicker({suggestedName:r.fname, types:[{description:'PDF', accept:{'application/pdf':['.pdf']}}]});
+        var w=await handle.createWritable(); await w.write(blob); await w.close();
+        showPop('Slip Tersimpan','Slip gaji tersimpan di folder yang dipilih.','ok'); return;
+      }catch(e){ if(e && e.name==='AbortError') return; }
+    }
+    if(navigator.canShare && navigator.share){
+      var file=new File([blob], r.fname, {type:'application/pdf'});
+      if(navigator.canShare({files:[file]})){
+        await navigator.share({title:'Slip Gaji', files:[file]});
+        showPop('Slip Siap','Pilih Simpan ke File untuk menyimpan slip di folder pilihan.','ok'); return;
+      }
+    }
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=r.fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+    showPop('Slip Terunduh','Slip gaji terunduh ke folder Download browser.','ok');
+  }catch(e){ if(e && e.name==='AbortError') return; showPop('Gagal Unduh Slip','Gagal unduh slip: '+(e.message||e),'err'); }
+}
+async function shareSlipPdf(){
+  try{
+    var r=await buatSlipPdf(); if(!r) return;
+    var cap=window.Capacitor && window.Capacitor.Plugins;
+    var fs=cap && cap.Filesystem, sh=cap && cap.Share;
+    if(fs && sh){
+      var b64=r.doc.output('datauristring').split(',')[1];
+      var w=await fs.writeFile({path:r.fname, data:b64, directory:'CACHE'});
+      await sh.share({title:'Slip Gaji', text:r.fname, url:w.uri, dialogTitle:'Bagikan slip gaji'});
+      return;
+    }
+    var blob=slipPdfBlob(r.doc);
+    if(navigator.canShare && navigator.share){
+      var file=new File([blob], r.fname, {type:'application/pdf'});
+      if(navigator.canShare({files:[file]})){ await navigator.share({title:'Slip Gaji', files:[file]}); return; }
+    }
+    showPop('Bagikan Tidak Tersedia','Menu bagikan tidak tersedia di browser ini — pakai tombol UNDUH.','err');
+  }catch(e){ if(e && e.name==='AbortError') return; showPop('Gagal Bagikan Slip','Gagal bagikan slip: '+(e.message||e),'err'); }
+}
+function slipBtnsHtml(label){
+  return '<div style="height:10px"></div><div style="display:flex;gap:10px">'
+    +'<button class="btn btn-teal" style="flex:1" onclick="unduhSlipPdf()">UNDUH</button>'
+    +'<button class="btn" style="flex:1" onclick="shareSlipPdf()">SHARE</button></div>'
+    +'<p class="mut" style="margin-top:8px">UNDUH menyimpan file slip ke folder yang dipilih. SHARE membagikan ke WhatsApp/Drive.</p>';
 }
 var SLIP_YM_KAR='';
 function pilihSlipKar(ym){ SLIP_YM_KAR=ym; muatSlip(); }
@@ -3208,7 +3265,7 @@ function muatSlip(){
       var potL=Math.max(0, ((+mLama.pokok||0)+(+mLama.makan||0)+(+mLama.lembur||0))-(+mLama.total||0));
       body.innerHTML='<div class="warn" style="background:#fef3c7;border-color:#fde68a;color:#92400e"><b>Sedang direvisi owner.</b> Slip di bawah ini slip lama versi '+(lama.revision||1)+' yang masih berlaku sementara. Begitu slip revisi dirilis, slip lama ini otomatis hilang dan diganti slip terbaru.'+((mAwal.revisiAlasan||(payKar&&payKar.unlockAlasan))?'<br>Alasan revisi: '+escHtml(mAwal.revisiAlasan||payKar.unlockAlasan):'')+'</div>'
         +'<div class="kv"><span>Nama</span><b>'+EMP.name+'</b></div><div class="kv"><span>Jabatan</span><b>'+EMP.jabatan+'</b></div><div class="kv"><span>Hadir</span><b>'+(mLama.hadir||0)+' hari'+(mLama.manualHari?' (termasuk MANUAL '+mLama.manualHari+' hari)':'')+'</b></div><div class="kv"><span>Telat</span><b>'+(mLama.telat||0)+' hari</b></div><div class="kv"><span>Izin</span><b>'+(mLama.izin||0)+' hari</b></div><div class="kv"><span>Alpa</span><b>'+(mLama.alpa||0)+' hari</b></div><div class="kv"><span>Lembur</span><b>'+(mLama.lemburJam||0)+' jam</b></div><div class="kv"><span>Gaji pokok</span><b>'+fmtRp(mLama.pokok||0)+'</b></div><div class="kv"><span>Uang makan</span><b>'+fmtRp(mLama.makan||0)+'</b></div><div class="kv"><span>Uang lembur</span><b>'+fmtRp(mLama.lembur||0)+'</b></div><div class="kv"><span>Potongan (Kasbon)</span><b>'+fmtRp(Math.max(0,potL-(mLama.penyesuaianRevisi||0)))+'</b></div>'+((mLama.penyesuaianRevisi||0)>0?'<div class="kv"><span>Potongan (Penyesuaian revisi)</span><b>'+fmtRp(mLama.penyesuaianRevisi)+'</b></div>':'')+'<div class="kv"><span>Total diterima</span><b>'+fmtRp(mLama.total||0)+'</b></div>'
-        +'<div style="height:10px"></div><button class="btn btn-teal" onclick="unduhSlipPdf()">UNDUH SLIP LAMA (PDF)</button>';
+        +slipBtnsHtml('lama');
       return;
     }
     if(revisingKar){
@@ -3230,7 +3287,7 @@ function muatSlip(){
     SLIP_DATA={ym:ym, ymLabel:m.periodLabel||labelPeriode(ym), m:m, rilisTxt:rilisTxt};
     var pot=Math.max(0, ((+m.pokok||0)+(+m.makan||0)+(+m.lembur||0))-(+m.total||0));
     var bannerRev=revKar>1?'<div class="warn" style="background:#dbeafe;border-color:#bfdbfe;color:#1e40af"><b>Slip Revisi · Versi '+revKar+'.</b> Ini slip terbaru yang berlaku; slip lama sudah otomatis hilang.'+((payKar&&payKar.unlockAlasan)?'<br>Alasan revisi: '+escHtml(payKar.unlockAlasan):'')+(m.catatanSelisih?'<br>'+escHtml(m.catatanSelisih):'')+'</div>':'';
-    body.innerHTML=bannerRev+'<div class="kv"><span>Nama</span><b>'+EMP.name+'</b></div><div class="kv"><span>Jabatan</span><b>'+EMP.jabatan+'</b></div><div class="kv"><span>Hadir</span><b>'+(m.hadir||0)+' hari'+(m.manualHari?' (termasuk MANUAL '+m.manualHari+' hari)':'')+'</b></div><div class="kv"><span>Telat</span><b>'+(m.telat||0)+' hari</b></div><div class="kv"><span>Izin</span><b>'+(m.izin||0)+' hari</b></div><div class="kv"><span>Alpa</span><b>'+(m.alpa||0)+' hari</b></div><div class="kv"><span>Lembur</span><b>'+(m.lemburJam||0)+' jam</b></div><div class="kv"><span>Gaji pokok</span><b>'+fmtRp(m.pokok||0)+'</b></div><div class="kv"><span>Uang makan</span><b>'+fmtRp(m.makan||0)+'</b></div><div class="kv"><span>Uang lembur</span><b>'+fmtRp(m.lembur||0)+'</b></div><div class="kv"><span>'+((m.kasbonBelumKonfirmasi||0)>0?'Potongan (Kasbon belum terkonfirmasi)':'Potongan (Kasbon)')+'</span><b>'+fmtRp(Math.max(0,pot-(m.penyesuaianRevisi||0)))+'</b></div>'+((m.penyesuaianRevisi||0)>0?'<div class="kv"><span>Potongan (Penyesuaian revisi)</span><b>'+fmtRp(m.penyesuaianRevisi)+'</b></div>':'')+'<div class="kv"><span>Total diterima</span><b>'+fmtRp(m.total||0)+'</b></div><div style="height:10px"></div><button class="btn btn-teal" onclick="unduhSlipPdf()"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>UNDUH SLIP (PDF)</button>'+(rilisTxt?'<p class="mut" style="margin-top:8px">Dirilis '+rilisTxt+'</p>':'');
+    body.innerHTML=bannerRev+'<div class="kv"><span>Nama</span><b>'+EMP.name+'</b></div><div class="kv"><span>Jabatan</span><b>'+EMP.jabatan+'</b></div><div class="kv"><span>Hadir</span><b>'+(m.hadir||0)+' hari'+(m.manualHari?' (termasuk MANUAL '+m.manualHari+' hari)':'')+'</b></div><div class="kv"><span>Telat</span><b>'+(m.telat||0)+' hari</b></div><div class="kv"><span>Izin</span><b>'+(m.izin||0)+' hari</b></div><div class="kv"><span>Alpa</span><b>'+(m.alpa||0)+' hari</b></div><div class="kv"><span>Lembur</span><b>'+(m.lemburJam||0)+' jam</b></div><div class="kv"><span>Gaji pokok</span><b>'+fmtRp(m.pokok||0)+'</b></div><div class="kv"><span>Uang makan</span><b>'+fmtRp(m.makan||0)+'</b></div><div class="kv"><span>Uang lembur</span><b>'+fmtRp(m.lembur||0)+'</b></div><div class="kv"><span>'+((m.kasbonBelumKonfirmasi||0)>0?'Potongan (Kasbon belum terkonfirmasi)':'Potongan (Kasbon)')+'</span><b>'+fmtRp(Math.max(0,pot-(m.penyesuaianRevisi||0)))+'</b></div>'+((m.penyesuaianRevisi||0)>0?'<div class="kv"><span>Potongan (Penyesuaian revisi)</span><b>'+fmtRp(m.penyesuaianRevisi)+'</b></div>':'')+'<div class="kv"><span>Total diterima</span><b>'+fmtRp(m.total||0)+'</b></div></div>'+slipBtnsHtml('utama')+(rilisTxt?'<p class="mut" style="margin-top:8px">Dirilis '+rilisTxt+'</p>':'');
   }).catch(function(){ SLIP_DATA=null; $('slipBody').innerHTML='<p class="mut">Gagal memuat slip (perlu internet).</p>'; });
 
 }
